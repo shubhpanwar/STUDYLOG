@@ -1,7 +1,7 @@
 # Security Specification — Shubh's World
 
 ## 1. Data Invariants
-1. **Owner isolation**: `/users/{userId}`, `/users/{userId}/dailyLogs/{dateKey}`, and `/users/{userId}/personalHabits/{habitId}` can only be read or written by the authenticated user whose `uid === userId` and `email_verified === true`.
+1. **Owner isolation**: `/users/{userId}`, `/users/{userId}/dailyLogs/{dateKey}`, `/users/{userId}/personalHabits/{habitId}`, and `/users/{userId}/todos/{todoId}` can only be read or written by the authenticated user whose `uid === userId` and `email_verified === true`.
 2. **Public non-PII separation**: No emails, addresses, or phone numbers are ever written to `/habitEntries`.
 3. **Bounded arrays & string sizes**: All string fields have strict `.size()` limits matching `firebase-blueprint.json`. `checkInDates` arrays are bounded to `<= 366` items (one year of check-ins per doc).
 4. **Strict keys & timestamps**: All `create` operations enforce `hasAll` + `hasOnly` and `updatedAt == request.time`. All `update` operations enforce `affectedKeys().hasOnly(...)` and preserve immutable fields (`ownerId`, `dateKey`, `challengeId`).

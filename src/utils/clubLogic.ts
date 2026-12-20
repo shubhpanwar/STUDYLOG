@@ -2,6 +2,9 @@ import type {
   DailyStudyLog,
   MilestoneBadge,
   StreamSlotTemplate,
+  TodoFilter,
+  TodoItem,
+  TodoPriority,
 } from '../types/club';
 
 export const BLUEPRINT_LIMITS = {
@@ -14,6 +17,7 @@ export const BLUEPRINT_LIMITS = {
   habitDescMax: 240,
   scheduleTitleMax: 60,
   scheduleSubtitleMax: 80,
+  todoTextMax: 140,
   checkInDatesMax: 366,
   committedMin: 1,
   committedMax: 24,
@@ -403,4 +407,57 @@ export function timezoneHHMMToUtc(
     hour: Math.floor(totalUtcMinutes / 60),
     minute: totalUtcMinutes % 60,
   };
+}
+
+const PRIORITY_RANK: Record<TodoPriority, number> = {
+  high: 0,
+  medium: 1,
+  low: 2,
+};
+
+export function normalizeTodoItem(raw: unknown): TodoItem | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const obj = raw as Record<string, unknown>;
+  const id = typeof obj.id === 'string' && obj.id.trim() ? obj.id.trim().slice(0, 128) : '';
+  const text = sanitizeText(String(obj.text ?? ''), BLUEPRINT_LIMITS.todoTextMax);
+  if (!id || !text) return null;
+
+  const priority: TodoPriority =
+    obj.priority === 'high' || obj.priority === 'low' || obj.priority === 'medium'
+      ? obj.priority
+      : 'medium';
+  const rawDue = typeof obj.dueDate === 'string' ? obj.dueDate.trim() : '';
+  const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDue) ? rawDue : '';
+  const nowIso = new Date().toISOString();
+
+  return {
+    id,
+    text,
+    completed: Boolean(obj.completed),
+    priority,
+    dueDate,
+    createdAt: typeof obj.createdAt === 'string' ? obj.createdAt : nowIso,
+    updatedAt: typeof obj.updatedAt === 'string' ? obj.updatedAt : nowIso,
+  };
+}
+
+export function filterAndSortTodos(items: TodoItem[], filter: TodoFilter): TodoItem[] {
+  const filtered = items.filter((item) => {
+    if (filter === 'active') return !item.completed;
+    if (filter === 'completed') return item.completed;
+    return true;
+  });
+
+  return [...filtered].sort((a, b) => {
+    if (a.completed !== b.completed) return a.completed ? 1 : -1;
+    if (PRIORITY_RANK[a.priority] !== PRIORITY_RANK[b.priority]) {
+      return PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority];
+    }
+    if (a.dueDate && b.dueDate && a.dueDate !== b.dueDate) {
+      return a.dueDate.localeCompare(b.dueDate);
+    }
+    if (a.dueDate && !b.dueDate) return -1;
+    if (!a.dueDate && b.dueDate) return 1;
+    return b.createdAt.localeCompare(a.createdAt);
+  });
 }

@@ -28,11 +28,14 @@ import type {
   HabitEntry,
   PersonalHabit,
   StreamSlotTemplate,
+  TodoItem,
+  TodoPriority,
 } from '../types/club';
 import {
   BLUEPRINT_LIMITS,
   clampInt,
   computeStreaks,
+  normalizeTodoItem,
   normalizeWeeklySchedule,
   sanitizeText,
   toDateKey,
@@ -45,6 +48,7 @@ const LS_KEYS = {
   guestHabitEntries: 'shubh_study_club_habit_entries_v1',
   timezone: 'shubh_study_club_timezone_v1',
   weeklySchedule: 'shubh_world_weekly_schedule_v1',
+  todos: 'shubh_world_todos_v1',
 } as const;
 
 const ADMIN_EMAIL = 'shubhpanwar477@gmail.com';
@@ -112,6 +116,11 @@ export function useClubStore() {
       DEFAULT_WEEKLY_SCHEDULE,
     ),
   );
+  const [todos, setTodos] = useState<TodoItem[]>(() => {
+    const raw = readJson<unknown[]>(LS_KEYS.todos, []);
+    if (!Array.isArray(raw)) return [];
+    return raw.map(normalizeTodoItem).filter((item): item is TodoItem => item !== null);
+  });
 
   const [timezone, setTimezoneState] = useState<string>(() => {
     const saved = readJson<string>(LS_KEYS.timezone, '');
@@ -159,6 +168,10 @@ export function useClubStore() {
   useEffect(() => {
     writeJson(LS_KEYS.weeklySchedule, weeklySchedule);
   }, [weeklySchedule]);
+
+  useEffect(() => {
+    writeJson(LS_KEYS.todos, todos);
+  }, [todos]);
 
   // Startup connectivity check + public Daily Focus habit board & schedule reads
   useEffect(() => {
@@ -220,7 +233,7 @@ export function useClubStore() {
 
       try {
         const uid = nextUser.uid;
-        const [profileSnap, logsSnap, habitsSnap] = await Promise.all([
+        const [profileSnap, logsSnap, habitsSnap, todosSnap] = await Promise.all([
           getDoc(doc(db, 'users', uid)),
           getDocs(
             query(
@@ -234,6 +247,13 @@ export function useClubStore() {
               collection(db, 'users', uid, 'personalHabits'),
               where('ownerId', '==', uid),
               limit(30),
+            ),
+          ),
+          getDocs(
+            query(
+              collection(db, 'users', uid, 'todos'),
+              where('ownerId', '==', uid),
+              limit(100),
             ),
           ),
         ]);
@@ -283,6 +303,24 @@ export function useClubStore() {
             });
           });
           setPersonalHabits(loaded);
+        }
+
+        if (!todosSnap.empty) {
+          const loadedTodos: TodoItem[] = [];
+          todosSnap.forEach((d) => {
+            const data = d.data();
+            const normalized = normalizeTodoItem({
+              id: d.id,
+              text: data.text,
+              completed: data.completed,
+              priority: data.priority,
+              dueDate: data.dueDate,
+              createdAt: data.createdAt?.toDate?.()?.toISOString?.(),
+              updatedAt: data.updatedAt?.toDate?.()?.toISOString?.(),
+            });
+            if (normalized) loadedTodos.push(normalized);
+          });
+          setTodos(loadedTodos);
         }
       } catch (err) {
         console.warn('Private Firestore sync error:', err);
@@ -657,6 +695,171 @@ export function useClubStore() {
     await saveWeeklySchedule(DEFAULT_WEEKLY_SCHEDULE);
   }, [saveWeeklySchedule]);
 
+  const addTodo = useCallback(
+    async (rawText: string, priority: TodoPriority, rawDueDate: string) => {
+      const cleanText = sanitizeText(rawText, BLUEPRINT_LIMITS.todoTextMax);
+      if (!cleanText) return;
+      const dueDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDueDate) ? rawDueDate : '';
+      const id = generateId('todo');
+      const nowIso = new Date().toISOString();
+      const next: TodoItem = {
+        id,
+        text: cleanText,
+        completed: false,
+        priority,
+        dueDate,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+      };
+      setTodos((prev) => [next, ...prev]);
+
+      if (user?.emailVerified) {
+        const path = `users/${user.uid}/todos/${id}`;
+        try {
+          await setDoc(doc(db, 'users', user.uid, 'todos', id), {
+            ownerId: user.uid,
+            text: cleanText,
+            completed: false,
+            priority,
+            dueDate,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (err) {
+          handleFirestoreError(err, OperationType.CREATE, path);
+        }
+      }
+    },
+    [user],
+  );
+
+  const toggleTodo = useCallback(
+    async (todoId: string) => {
+      let updatedItem: TodoItem | null = null;
+      setTodos((prev) =>
+        prev.map((item) => {
+          if (item.id !== todoId) return item;
+          updatedItem = {
+            ...item,
+            completed: !item.completed,
+            updatedAt: new Date().toISOString(),
+          };
+          return updatedItem;
+        }),
+      );
+
+      if (user?.emailVerified && updatedItem) {
+        const toSave = updatedItem as TodoItem;
+        const path = `users/${user.uid}/todos/${todoId}`;
+        try {
+          await setDoc(
+            doc(db, 'users', user.uid, 'todos', todoId),
+            {
+              ownerId: user.uid,
+              text: toSave.text,
+              completed: toSave.completed,
+              priority: toSave.priority,
+              dueDate: toSave.dueDate,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, path);
+        }
+      }
+    },
+    [user],
+  );
+
+  const updateTodo = useCallback(
+    async (
+      todoId: string,
+      patch: Partial<Pick<TodoItem, 'text' | 'priority' | 'dueDate'>>,
+    ) => {
+      let updatedItem: TodoItem | null = null;
+      setTodos((prev) =>
+        prev.map((item) => {
+          if (item.id !== todoId) return item;
+          const cleanText =
+            patch.text !== undefined
+              ? sanitizeText(patch.text, BLUEPRINT_LIMITS.todoTextMax) || item.text
+              : item.text;
+          const cleanDue =
+            patch.dueDate !== undefined
+              ? /^\d{4}-\d{2}-\d{2}$/.test(patch.dueDate)
+                ? patch.dueDate
+                : ''
+              : item.dueDate;
+          updatedItem = {
+            ...item,
+            text: cleanText,
+            priority: patch.priority ?? item.priority,
+            dueDate: cleanDue,
+            updatedAt: new Date().toISOString(),
+          };
+          return updatedItem;
+        }),
+      );
+
+      if (user?.emailVerified && updatedItem) {
+        const toSave = updatedItem as TodoItem;
+        const path = `users/${user.uid}/todos/${todoId}`;
+        try {
+          await setDoc(
+            doc(db, 'users', user.uid, 'todos', todoId),
+            {
+              ownerId: user.uid,
+              text: toSave.text,
+              completed: toSave.completed,
+              priority: toSave.priority,
+              dueDate: toSave.dueDate,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true },
+          );
+        } catch (err) {
+          handleFirestoreError(err, OperationType.UPDATE, path);
+        }
+      }
+    },
+    [user],
+  );
+
+  const deleteTodo = useCallback(
+    async (todoId: string) => {
+      setTodos((prev) => prev.filter((item) => item.id !== todoId));
+      if (user?.emailVerified) {
+        const path = `users/${user.uid}/todos/${todoId}`;
+        try {
+          await deleteDoc(doc(db, 'users', user.uid, 'todos', todoId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, path);
+        }
+      }
+    },
+    [user],
+  );
+
+  const clearCompletedTodos = useCallback(async () => {
+    const completedIds = todos.filter((item) => item.completed).map((item) => item.id);
+    if (completedIds.length === 0) return;
+    setTodos((prev) => prev.filter((item) => !item.completed));
+    if (user?.emailVerified) {
+      await Promise.all(
+        completedIds.map(async (todoId) => {
+          const path = `users/${user.uid}/todos/${todoId}`;
+          try {
+            await deleteDoc(doc(db, 'users', user.uid, 'todos', todoId));
+          } catch (err) {
+            handleFirestoreError(err, OperationType.DELETE, path);
+          }
+        }),
+      );
+    }
+    flashNotice('Cleared completed tasks.');
+  }, [flashNotice, todos, user]);
+
   return {
     user,
     authReady,
@@ -671,10 +874,16 @@ export function useClubStore() {
     personalHabits,
     habitEntries: allHabitEntries,
     weeklySchedule,
+    todos,
     timezone,
     setTimezone,
     saveWeeklySchedule,
     resetWeeklySchedule,
+    addTodo,
+    toggleTodo,
+    updateTodo,
+    deleteTodo,
+    clearCompletedTodos,
     handleSignIn,
     handleSignOut,
     recordCompletedSession,

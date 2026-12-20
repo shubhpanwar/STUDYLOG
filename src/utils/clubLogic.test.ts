@@ -4,11 +4,13 @@ import {
   BLUEPRINT_LIMITS,
   computeLast7DaysStats,
   computeStreaks,
+  filterAndSortTodos,
   formatFocusDuration,
   formatStreamWindowForTimezone,
   formatTimerClock,
   getMilestoneBadges,
   getStartOfWeekMonday,
+  normalizeTodoItem,
   normalizeWeeklySchedule,
   sanitizeText,
   timezoneHHMMToUtc,
@@ -161,4 +163,30 @@ test('utcTimeToTimezoneHHMM and timezoneHHMMToUtc round-trip in IST', () => {
   assert.equal(utcTimeToTimezoneHHMM(15, 0, 'Asia/Kolkata'), '20:30');
   assert.deepEqual(timezoneHHMMToUtc('20:30', 'Asia/Kolkata'), { hour: 15, minute: 0 });
   assert.deepEqual(timezoneHHMMToUtc('00:30', 'Asia/Kolkata'), { hour: 19, minute: 0 });
+});
+
+test('normalizeTodoItem validates fields and clamps invalid dates/priorities', () => {
+  assert.equal(normalizeTodoItem({ id: 't1', text: '   ' }), null);
+  const item = normalizeTodoItem({
+    id: 'todo-1',
+    text: '  Finish notes  ',
+    completed: false,
+    priority: 'urgent',
+    dueDate: 'not-a-date',
+  });
+  assert.ok(item);
+  assert.equal(item.text, 'Finish notes');
+  assert.equal(item.priority, 'medium');
+  assert.equal(item.dueDate, '');
+});
+
+test('filterAndSortTodos orders incomplete high-priority due items first', () => {
+  const sample = [
+    { id: '1', text: 'Done task', completed: true, priority: 'high' as const, dueDate: '2026-12-20', createdAt: '2026-12-20T01:00:00Z', updatedAt: '2026-12-20T01:00:00Z' },
+    { id: '2', text: 'Low task', completed: false, priority: 'low' as const, dueDate: '', createdAt: '2026-12-20T02:00:00Z', updatedAt: '2026-12-20T02:00:00Z' },
+    { id: '3', text: 'High task', completed: false, priority: 'high' as const, dueDate: '2026-12-22', createdAt: '2026-12-20T03:00:00Z', updatedAt: '2026-12-20T03:00:00Z' },
+  ];
+  assert.deepEqual(filterAndSortTodos(sample, 'all').map((t) => t.id), ['3', '2', '1']);
+  assert.deepEqual(filterAndSortTodos(sample, 'active').map((t) => t.id), ['3', '2']);
+  assert.deepEqual(filterAndSortTodos(sample, 'completed').map((t) => t.id), ['1']);
 });

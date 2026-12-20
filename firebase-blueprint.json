@@ -152,6 +152,44 @@
         }
       },
       "required": ["slots", "updatedAt"]
+    },
+    "TodoItem": {
+      "title": "TodoItem",
+      "description": "A user's private to-do task with completion, priority, and optional due date.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "completed": {
+          "type": "boolean"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "text", "completed", "priority", "updatedAt"]
     }
   },
   "firestore": {
@@ -166,6 +204,10 @@
     "/users/{userId}/personalHabits/{habitId}": {
       "schema": { "$ref": "#/entities/PersonalHabit" },
       "description": "Private custom habits and daily check-in history."
+    },
+    "/users/{userId}/todos/{todoId}": {
+      "schema": { "$ref": "#/entities/TodoItem" },
+      "description": "Private to-do list tasks."
     },
     "/habitEntries/{entryId}": {
       "schema": { "$ref": "#/entities/HabitEntry" },

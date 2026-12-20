@@ -7,6 +7,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { StudySpaceSection } from './components/StudySpaceSection';
+import { TodoListSection } from './components/TodoListSection';
 import { StreaksSection } from './components/StreaksSection';
 import { ScheduleSection } from './components/ScheduleSection';
 import { HabitClubSection } from './components/HabitClubSection';
@@ -34,6 +35,17 @@ function ShubhsWorldApp() {
           onSignOut={club.handleSignOut}
           onSessionComplete={club.recordCompletedSession}
           onUpdateTodayLog={club.updateTodayLogFields}
+        />
+
+        <TodoListSection
+          todos={club.todos}
+          todayKey={club.todayKey}
+          isCloudSynced={isCloudSynced}
+          onAddTodo={club.addTodo}
+          onToggleTodo={club.toggleTodo}
+          onUpdateTodo={club.updateTodo}
+          onDeleteTodo={club.deleteTodo}
+          onClearCompleted={club.clearCompletedTodos}
         />
 
         <StreaksSection

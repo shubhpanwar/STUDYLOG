@@ -99,6 +99,17 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    function isValidTodoItem(data, userId) {
+      return data.keys().hasAll(['ownerId', 'text', 'completed', 'priority', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'text', 'completed', 'priority', 'dueDate', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 140
+        && data.completed is bool
+        && data.priority in ['low', 'medium', 'high']
+        && (!('dueDate' in data) || (data.dueDate is string && (data.dueDate == '' || isValidDateKey(data.dueDate))))
+        && data.updatedAt == request.time;
+    }
+
     // ---- Startup connectivity check (read-only) ----
     match /test/connection {
       allow get: if true;
@@ -137,6 +148,20 @@ service cloud.firestore {
           && incoming().ownerId == existing().ownerId
           && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'checkInDates', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+      }
+
+      match /todos/{todoId} {
+        allow get: if isValidId(userId) && isValidId(todoId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(todoId) && isOwner(userId)
+          && isValidTodoItem(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId) && isValidId(todoId) && isOwner(userId)
+          && isValidTodoItem(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && (!('createdAt' in existing()) || incoming().createdAt == existing().createdAt)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['text', 'completed', 'priority', 'dueDate', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(todoId) && isOwner(userId);
       }
     }
 

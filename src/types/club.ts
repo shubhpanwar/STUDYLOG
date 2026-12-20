@@ -71,3 +71,17 @@ export interface TimezoneOption {
   label: string;
   iana: string;
 }
+
+export type TodoPriority = 'low' | 'medium' | 'high';
+
+export type TodoFilter = 'all' | 'active' | 'completed';
+
+export interface TodoItem {
+  id: string;
+  text: string;
+  completed: boolean;
+  priority: TodoPriority;
+  dueDate: string; // '' or 'YYYY-MM-DD'
+  createdAt: string;
+  updatedAt: string;
+}

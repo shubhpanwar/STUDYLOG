@@ -4,6 +4,7 @@ import { CLUB_LINKS } from '../data/clubData';
 
 const NAV_LINKS = [
   { href: '#focus', label: 'Study room' },
+  { href: '#todos', label: 'To-do' },
   { href: '#schedule', label: 'Schedule' },
   { href: '#challenges', label: 'Challenges' },
   { href: '#tips', label: 'Study tips' },
