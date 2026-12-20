@@ -1,0 +1,168 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Helpers ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.size() == 10 && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'shubhpanwar477@gmail.com';
+    }
+
+    function isValidChallengeId(challengeId) {
+      return challengeId in ['daily-focus'];
+    }
+
+    function isValidDateArray(arr) {
+      return arr is list && arr.size() <= 366 && (arr.size() == 0 || (arr[0] is string && arr[0].size() == 10));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerId', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'timezone', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.updatedAt == request.time
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60))
+        && (!('timezone' in data) || (data.timezone is string && data.timezone.size() >= 1 && data.timezone.size() <= 64));
+    }
+
+    function isValidDailyLog(data, userId, dateKey) {
+      return data.keys().hasAll(['ownerId', 'dateKey', 'focusMinutes', 'sessionsCompleted', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'focusMinutes', 'sessionsCompleted', 'goalText', 'committedSessions', 'lastRating', 'takeaway', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.dateKey is string && data.dateKey == dateKey && isValidDateKey(data.dateKey)
+        && data.focusMinutes is number && data.focusMinutes >= 0 && data.focusMinutes <= 1440
+        && data.sessionsCompleted is number && data.sessionsCompleted >= 0 && data.sessionsCompleted <= 100
+        && data.updatedAt == request.time
+        && (!('goalText' in data) || (data.goalText is string && data.goalText.size() <= 300))
+        && (!('committedSessions' in data) || (data.committedSessions is number && data.committedSessions >= 1 && data.committedSessions <= 24))
+        && (!('lastRating' in data) || (data.lastRating is number && data.lastRating >= 0 && data.lastRating <= 5))
+        && (!('takeaway' in data) || (data.takeaway is string && data.takeaway.size() <= 500));
+    }
+
+    function isValidPersonalHabit(data, userId) {
+      return data.keys().hasAll(['ownerId', 'title', 'checkInDates', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'title', 'description', 'checkInDates', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && (!('description' in data) || (data.description is string && data.description.size() <= 240))
+        && isValidDateArray(data.checkInDates)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidHabitEntry(data) {
+      return data.keys().hasAll(['ownerId', 'challengeId', 'nickname', 'checkInDates', 'streak', 'total', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'challengeId', 'nickname', 'checkInDates', 'streak', 'total', 'updatedAt'])
+        && data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128
+        && isValidChallengeId(data.challengeId)
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40
+        && isValidDateArray(data.checkInDates)
+        && data.streak is number && data.streak >= 0 && data.streak <= 3660
+        && data.total is number && data.total >= 0 && data.total <= 3660
+        && data.updatedAt == request.time;
+    }
+
+    function isValidWeeklySchedule(data) {
+      return data.keys().hasAll(['slots', 'updatedAt'])
+        && data.keys().hasOnly(['slots', 'updatedAt'])
+        && data.slots is list && data.slots.size() == 7
+        && data.updatedAt == request.time;
+    }
+
+    // ---- Startup connectivity check (read-only) ----
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ---- Private User Profile & Subcollections ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow create: if isValidId(userId) && isOwner(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'timezone', 'updatedAt']);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /dailyLogs/{dateKey} {
+        allow get: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateKey);
+        allow update: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateKey)
+          && incoming().ownerId == existing().ownerId
+          && incoming().dateKey == existing().dateKey
+          && incoming().diff(existing()).affectedKeys().hasOnly(['focusMinutes', 'sessionsCompleted', 'goalText', 'committedSessions', 'lastRating', 'takeaway', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
+      }
+
+      match /personalHabits/{habitId} {
+        allow get: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(habitId) && isOwner(userId)
+          && isValidPersonalHabit(incoming(), userId);
+        allow update: if isValidId(userId) && isValidId(habitId) && isOwner(userId)
+          && isValidPersonalHabit(incoming(), userId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'checkInDates', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(habitId) && isOwner(userId);
+      }
+    }
+
+    // ---- Public Daily Focus Check-in Entries ----
+    match /habitEntries/{entryId} {
+      allow get: if isValidId(entryId);
+      allow list: if resource.data.total >= 0;
+      allow create: if isValidId(entryId) && isVerified()
+        && isValidHabitEntry(incoming())
+        && incoming().ownerId == request.auth.uid;
+      allow update: if isValidId(entryId) && isVerified()
+        && isValidHabitEntry(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().challengeId == existing().challengeId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'checkInDates', 'streak', 'total', 'updatedAt']);
+      allow delete: if isValidId(entryId) && (
+        (isVerified() && existing().ownerId == request.auth.uid) || isAdmin()
+      );
+    }
+
+    // ---- Public Weekly Shubh's Schedule (admin-published) ----
+    match /schedules/{scheduleId} {
+      allow get: if scheduleId == 'weekly';
+      allow create, update: if scheduleId == 'weekly' && isAdmin()
+        && isValidWeeklySchedule(incoming());
+    }
+  }
+}

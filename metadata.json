@@ -1,0 +1,6 @@
+{
+  "name": "Shubh's Study Club",
+  "description": "A cozy owl-themed study room with Pomodoro timer, ambient sounds, daily streaks, habit challenges, world map, and community playlists.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

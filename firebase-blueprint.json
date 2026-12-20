@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user preferences and profile state (no public PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "timezone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "updatedAt"]
+    },
+    "DailyStudyLog": {
+      "title": "DailyStudyLog",
+      "description": "Per-day focus minutes, completed sessions, goal, rating, and reflection takeaway for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "focusMinutes": {
+          "type": "number"
+        },
+        "sessionsCompleted": {
+          "type": "number"
+        },
+        "goalText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "committedSessions": {
+          "type": "number"
+        },
+        "lastRating": {
+          "type": "number"
+        },
+        "takeaway": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "dateKey", "focusMinutes", "sessionsCompleted", "updatedAt"]
+    },
+    "PersonalHabit": {
+      "title": "PersonalHabit",
+      "description": "A user's private custom habit challenge with check-in date keys.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "checkInDates": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "title", "checkInDates", "updatedAt"]
+    },
+    "HabitEntry": {
+      "title": "HabitEntry",
+      "description": "Public non-PII challenge check-in entry for Daily Focus.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "challengeId": {
+          "type": "string",
+          "enum": ["daily-focus"]
+        },
+        "nickname": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "checkInDates": {
+          "type": "array"
+        },
+        "streak": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "challengeId", "nickname", "checkInDates", "streak", "total", "updatedAt"]
+    },
+    "WeeklySchedule": {
+      "title": "WeeklySchedule",
+      "description": "Public 7-day weekly study schedule editable by Shubh (admin).",
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["slots", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user settings and display preferences."
+    },
+    "/users/{userId}/dailyLogs/{dateKey}": {
+      "schema": { "$ref": "#/entities/DailyStudyLog" },
+      "description": "Per-day study metrics, goals, ratings, and reflections."
+    },
+    "/users/{userId}/personalHabits/{habitId}": {
+      "schema": { "$ref": "#/entities/PersonalHabit" },
+      "description": "Private custom habits and daily check-in history."
+    },
+    "/habitEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/HabitEntry" },
+      "description": "Public Daily Focus check-in board entries."
+    },
+    "/schedules/{scheduleId}": {
+      "schema": { "$ref": "#/entities/WeeklySchedule" },
+      "description": "Public weekly schedule plan published by the owner."
+    }
+  }
+}
