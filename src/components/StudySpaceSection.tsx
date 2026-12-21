@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AudioLines,
   BookOpen,
   Check,
   ChevronDown,
@@ -12,15 +11,12 @@ import {
   ListChecks,
   LogIn,
   LogOut,
-  Music,
   Pause,
   Play,
   RotateCcw,
   Star,
   Volume2,
   VolumeX,
-  Waves,
-  Wind,
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { STUDY_QUOTES, TIMER_PRESETS } from '../data/clubData';
@@ -91,14 +87,6 @@ export function StudySpaceSection({
   const [rainVol, setRainVol] = useState<number>(45);
   const [fireOn, setFireOn] = useState<boolean>(false);
   const [fireVol, setFireVol] = useState<number>(40);
-  const [padOn, setPadOn] = useState<boolean>(false);
-  const [padVol, setPadVol] = useState<number>(45);
-  const [breezeOn, setBreezeOn] = useState<boolean>(false);
-  const [breezeVol, setBreezeVol] = useState<number>(35);
-  const [humOn, setHumOn] = useState<boolean>(false);
-  const [humVol, setHumVol] = useState<number>(30);
-  const [brownOn, setBrownOn] = useState<boolean>(false);
-  const [brownVol, setBrownVol] = useState<number>(40);
 
   const onSessionCompleteRef = useRef(onSessionComplete);
   onSessionCompleteRef.current = onSessionComplete;
@@ -155,22 +143,6 @@ export function StudySpaceSection({
   useEffect(() => {
     ambienceEngine.setFireplace(fireOn, fireVol);
   }, [fireOn, fireVol]);
-
-  useEffect(() => {
-    ambienceEngine.setPianoPad(padOn, padVol);
-  }, [padOn, padVol]);
-
-  useEffect(() => {
-    ambienceEngine.setBreeze(breezeOn, breezeVol);
-  }, [breezeOn, breezeVol]);
-
-  useEffect(() => {
-    ambienceEngine.setFocusHum(humOn, humVol);
-  }, [humOn, humVol]);
-
-  useEffect(() => {
-    ambienceEngine.setBrownNoise(brownOn, brownVol);
-  }, [brownOn, brownVol]);
 
   const applyPreset = (presetId: string, fMins: number, bMins: number) => {
     setIsRunning(false);
@@ -257,50 +229,6 @@ export function StudySpaceSection({
         toggleChannel(setFireOn, fireOn, (n, v) => ambienceEngine.setFireplace(n, v), fireVol),
       setVol: (v: number) =>
         changeChannelVolume(setFireVol, v, fireOn, (n, val) => ambienceEngine.setFireplace(n, val)),
-    },
-    {
-      id: 'pad',
-      label: 'Warm lo-fi pad',
-      icon: Music,
-      on: padOn,
-      vol: padVol,
-      toggle: () =>
-        toggleChannel(setPadOn, padOn, (n, v) => ambienceEngine.setPianoPad(n, v), padVol),
-      setVol: (v: number) =>
-        changeChannelVolume(setPadVol, v, padOn, (n, val) => ambienceEngine.setPianoPad(n, val)),
-    },
-    {
-      id: 'breeze',
-      label: 'Wind & soft chimes',
-      icon: Wind,
-      on: breezeOn,
-      vol: breezeVol,
-      toggle: () =>
-        toggleChannel(setBreezeOn, breezeOn, (n, v) => ambienceEngine.setBreeze(n, v), breezeVol),
-      setVol: (v: number) =>
-        changeChannelVolume(setBreezeVol, v, breezeOn, (n, val) => ambienceEngine.setBreeze(n, val)),
-    },
-    {
-      id: 'hum',
-      label: 'Alpha focus hum',
-      icon: Waves,
-      on: humOn,
-      vol: humVol,
-      toggle: () =>
-        toggleChannel(setHumOn, humOn, (n, v) => ambienceEngine.setFocusHum(n, v), humVol),
-      setVol: (v: number) =>
-        changeChannelVolume(setHumVol, v, humOn, (n, val) => ambienceEngine.setFocusHum(n, val)),
-    },
-    {
-      id: 'brown',
-      label: 'Soft brown noise',
-      icon: AudioLines,
-      on: brownOn,
-      vol: brownVol,
-      toggle: () =>
-        toggleChannel(setBrownOn, brownOn, (n, v) => ambienceEngine.setBrownNoise(n, v), brownVol),
-      setVol: (v: number) =>
-        changeChannelVolume(setBrownVol, v, brownOn, (n, val) => ambienceEngine.setBrownNoise(n, val)),
     },
   ];
 
@@ -609,8 +537,8 @@ export function StudySpaceSection({
 
         {/* Column 2: Room Ambience + Separate Quote card */}
         <div className="lg:col-span-4 flex flex-col gap-5">
-          <div className="study-card p-5 sm:p-6 flex-1">
-            <div className="flex items-start gap-3 mb-4">
+          <div className="study-card p-5 sm:p-6 flex-1 flex flex-col">
+            <div className="flex items-start gap-3 mb-6">
               <div className="icon-chip w-9 h-9 flex items-center justify-center shrink-0">
                 <Headphones className="w-4 h-4" aria-hidden="true" />
               </div>
@@ -619,26 +547,26 @@ export function StudySpaceSection({
                   Room ambience
                 </h3>
                 <p className="text-[12.5px] text-[#949ba8] mt-0.5">
-                  Soft procedural study tones &amp; natural sounds.
+                  Soft procedural natural sounds, gently looped.
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3.5">
+            <div className="space-y-6">
               {ambienceChannels.map(({ id, label, icon: Icon, on, vol, toggle, setVol }) => (
                 <div key={id}>
-                  <div className="flex items-center justify-between gap-3 mb-1.5">
-                    <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex items-center justify-between gap-3 mb-3">
+                    <div className="flex items-center gap-3 min-w-0">
                       <span
-                        className={`w-7 h-7 rounded-[6px] border flex items-center justify-center shrink-0 transition-colors ${
+                        className={`w-8 h-8 rounded-[7px] border flex items-center justify-center shrink-0 transition-colors ${
                           on
                             ? 'animate-float-soft bg-[#c81e2c]/12 border-[#c81e2c]/55 text-[#e54856]'
                             : 'bg-[#0d0f13] border-[#2c313b] text-[#a1a7b3]'
                         }`}
                       >
-                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Icon className="w-4 h-4" aria-hidden="true" />
                       </span>
-                      <span className="text-[13.5px] font-medium text-[#f2f3f5] truncate">
+                      <span className="text-[14px] font-medium text-[#f2f3f5] truncate">
                         {label}
                       </span>
                     </div>
@@ -648,18 +576,18 @@ export function StudySpaceSection({
                       aria-checked={on}
                       aria-label={label}
                       onClick={toggle}
-                      className={`w-10 h-5.5 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
+                      className={`w-11 h-6 rounded-full p-0.5 transition-colors cursor-pointer shrink-0 ${
                         on ? 'bg-[#c81e2c]' : 'bg-[#2a2f3a]'
                       }`}
                     >
                       <span
-                        className={`block w-4.5 h-4.5 rounded-full transition-transform ${
-                          on ? 'translate-x-4.5 bg-[#f2f3f5]' : 'translate-x-0 bg-[#c9ced6]'
+                        className={`block w-5 h-5 rounded-full transition-transform ${
+                          on ? 'translate-x-5 bg-[#f2f3f5]' : 'translate-x-0 bg-[#c9ced6]'
                         }`}
                       />
                     </button>
                   </div>
-                  <div className="flex items-center gap-2.5 pl-0.5">
+                  <div className="flex items-center gap-3 pl-0.5">
                     <Volume2 className="w-3.5 h-3.5 text-[#7c8391] shrink-0" aria-hidden="true" />
                     <input
                       type="range"
@@ -673,7 +601,7 @@ export function StudySpaceSection({
                       }}
                       className="ambience-slider flex-1"
                     />
-                    <span className="text-[11.5px] text-[#a1a7b3] w-8 text-right tabular-nums">
+                    <span className="text-[12px] text-[#a1a7b3] w-9 text-right tabular-nums">
                       {vol}%
                     </span>
                   </div>
@@ -681,8 +609,8 @@ export function StudySpaceSection({
               ))}
             </div>
 
-            <p className="text-[12px] text-[#949ba8] leading-relaxed mt-4 pt-3.5 border-t border-[#22262e]">
-              Mix tones together or keep it quiet. Pure Web Audio — no external downloads needed.
+            <p className="text-[12.5px] text-[#949ba8] leading-relaxed mt-auto pt-6 border-t border-[#22262e]">
+              Mix both sounds together, or enjoy a quiet study session. Built with in-browser Web Audio — no external downloads needed.
             </p>
           </div>
 

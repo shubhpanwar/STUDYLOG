@@ -1,6 +1,5 @@
 // Procedural Web Audio ambience synthesizer for Rain, Fireplace,
-// Warm Lo-Fi Pad, Wind & Soft Chimes, Alpha Focus Hum (10 Hz),
-// Soft Brown Noise, and gentle timer completion chimes.
+// and gentle timer completion chimes.
 // Produces balanced, clearly audible study audio with zero external downloads.
 
 export function normalizeNoiseSamples(samples: Float32Array, targetRms = 0.22): Float32Array {
@@ -49,28 +48,6 @@ class AmbienceEngine {
   private fireVol = 40;
   private crackleTimer: number | null = null;
 
-  // Warm Lo-Fi Pad
-  private padGain: GainNode | null = null;
-  private padEnabled = false;
-  private padTimer: number | null = null;
-  private padChordIdx = 0;
-
-  // Wind & Soft Chimes
-  private breezeGain: GainNode | null = null;
-  private breezeSource: AudioBufferSourceNode | null = null;
-  private breezeFilter: BiquadFilterNode | null = null;
-  private breezeEnabled = false;
-  private breezeVol = 35;
-  private breezeTimer: number | null = null;
-
-  // Alpha Focus Hum (10 Hz gentle binaural)
-  private humGain: GainNode | null = null;
-  private humStarted = false;
-
-  // Soft Brown Noise
-  private brownGain: GainNode | null = null;
-  private brownSource: AudioBufferSourceNode | null = null;
-
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     const AudioCtx =
@@ -89,7 +66,7 @@ class AmbienceEngine {
       const master = this.ctx.createGain();
       master.gain.value = 0.95;
 
-      // Gentle soft-limiter so mixing multiple channels never clips harshly
+      // Gentle soft-limiter so mixing both sounds never clips harshly
       const compressor = this.ctx.createDynamicsCompressor();
       compressor.threshold.value = -14;
       compressor.knee.value = 18;
@@ -120,7 +97,6 @@ class AmbienceEngine {
         // Ignored; retried on next user gesture
       });
     }
-    // Tiny silent tick guarantees iOS Safari/Chrome unlocks audio hardware
     try {
       const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
       const src = ctx.createBufferSource();
@@ -298,277 +274,6 @@ class AmbienceEngine {
     if (this.crackleTimer === null) {
       this.scheduleCrackle(true);
     }
-  }
-
-  private playNextPadChord(fastAttack = false): void {
-    if (!this.padEnabled || !this.ctx || !this.padGain) return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-
-    // Soft warm jazz-study voicings: Cmaj9 -> Am9 -> Fmaj7 -> G6add9
-    const chords = [
-      [130.81, 196.0, 246.94, 293.66, 329.63],
-      [110.0, 164.81, 196.0, 246.94, 261.63],
-      [174.61, 220.0, 261.63, 329.63],
-      [196.0, 246.94, 293.66, 329.63, 440.0],
-    ];
-    const chord = chords[this.padChordIdx % chords.length];
-    this.padChordIdx += 1;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(860, now);
-
-    const attackTime = fastAttack ? 0.25 : 1.4;
-    const chordGain = ctx.createGain();
-    chordGain.gain.setValueAtTime(0.0001, now);
-    chordGain.gain.linearRampToValueAtTime(0.36, now + attackTime);
-    chordGain.gain.setValueAtTime(0.32, now + 4.8);
-    chordGain.gain.exponentialRampToValueAtTime(0.0001, now + 7.6);
-
-    filter.connect(chordGain);
-    chordGain.connect(this.padGain);
-
-    chord.forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      osc.type = i === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      osc.detune.setValueAtTime((i % 2 === 0 ? -1 : 1) * 3.5, now);
-
-      const voiceGain = ctx.createGain();
-      voiceGain.gain.value = i === 0 ? 0.34 : 0.21;
-
-      osc.connect(voiceGain);
-      voiceGain.connect(filter);
-      osc.start(now);
-      osc.stop(now + 7.9);
-    });
-
-    this.padTimer = window.setTimeout(() => {
-      this.playNextPadChord(false);
-    }, 6100);
-  }
-
-  public setPianoPad(enabled: boolean, volumePercent: number): void {
-    const wasEnabled = this.padEnabled;
-    this.padEnabled = enabled;
-    const level = perceptualVolume(volumePercent);
-
-    if (!enabled) {
-      if (this.padGain && this.ctx) {
-        this.setSmoothGain(this.ctx, this.padGain.gain, 0, 0.2);
-      }
-      if (this.padTimer !== null) {
-        window.clearTimeout(this.padTimer);
-        this.padTimer = null;
-      }
-      return;
-    }
-
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    if (!this.padGain) {
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-      gain.connect(this.getOutputBus(ctx));
-      this.padGain = gain;
-    }
-
-    this.setSmoothGain(ctx, this.padGain.gain, level * 0.95, 0.16);
-    if (!wasEnabled || this.padTimer === null) {
-      if (this.padTimer !== null) {
-        window.clearTimeout(this.padTimer);
-        this.padTimer = null;
-      }
-      this.playNextPadChord(true);
-    }
-  }
-
-  private emitWindChime(): void {
-    if (!this.breezeEnabled || !this.ctx || this.ctx.state !== 'running') return;
-    const ctx = this.ctx;
-    const now = ctx.currentTime;
-    const level = perceptualVolume(this.breezeVol);
-    if (level <= 0) return;
-
-    // Gentle pentatonic wind chime note
-    const scale = [587.33, 659.25, 783.99, 880.0, 987.77];
-    const freq = scale[Math.floor(Math.random() * scale.length)];
-
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(level * 0.15, now + 0.05);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
-
-    osc.connect(gain);
-    gain.connect(this.getOutputBus(ctx));
-    osc.start(now);
-    osc.stop(now + 3.3);
-
-    if (this.breezeFilter) {
-      const nextFreq = 340 + Math.random() * 260;
-      this.breezeFilter.frequency.setTargetAtTime(nextFreq, now, 1.5);
-    }
-  }
-
-  private scheduleBreezeChime(immediate = false): void {
-    if (this.breezeTimer !== null) {
-      window.clearTimeout(this.breezeTimer);
-      this.breezeTimer = null;
-    }
-    if (!this.breezeEnabled || !this.ctx) return;
-
-    const delay = immediate ? 260 : 2100 + Math.random() * 3200;
-    this.breezeTimer = window.setTimeout(() => {
-      if (!this.breezeEnabled || !this.ctx) return;
-      this.emitWindChime();
-      this.scheduleBreezeChime(false);
-    }, delay);
-  }
-
-  public setBreeze(enabled: boolean, volumePercent: number): void {
-    this.breezeEnabled = enabled;
-    this.breezeVol = volumePercent;
-    const level = perceptualVolume(volumePercent);
-
-    if (!enabled) {
-      if (this.breezeGain && this.ctx) {
-        this.setSmoothGain(this.ctx, this.breezeGain.gain, 0, 0.2);
-      }
-      if (this.breezeTimer !== null) {
-        window.clearTimeout(this.breezeTimer);
-        this.breezeTimer = null;
-      }
-      return;
-    }
-
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    if (!this.breezeSource || !this.breezeGain) {
-      const source = ctx.createBufferSource();
-      source.buffer = this.createNoiseBuffer(ctx, 'brown', 6);
-      source.loop = true;
-
-      const filter = ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = 420;
-      filter.Q.value = 0.7;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-
-      source.connect(filter);
-      filter.connect(gain);
-      gain.connect(this.getOutputBus(ctx));
-      source.start();
-
-      this.breezeSource = source;
-      this.breezeFilter = filter;
-      this.breezeGain = gain;
-    }
-
-    this.setSmoothGain(ctx, this.breezeGain.gain, level * 0.78, 0.16);
-    if (this.breezeTimer === null) {
-      this.scheduleBreezeChime(true);
-    }
-  }
-
-  public setFocusHum(enabled: boolean, volumePercent: number): void {
-    const level = perceptualVolume(volumePercent);
-    if (!enabled) {
-      if (this.humGain && this.ctx) {
-        this.setSmoothGain(this.ctx, this.humGain.gain, 0, 0.2);
-      }
-      return;
-    }
-
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    if (!this.humStarted || !this.humGain) {
-      const master = ctx.createGain();
-      master.gain.value = 0;
-
-      const lowpass = ctx.createBiquadFilter();
-      lowpass.type = 'lowpass';
-      lowpass.frequency.value = 540;
-      lowpass.connect(master);
-      master.connect(this.getOutputBus(ctx));
-
-      const createVoice = (freq: number, pan: number, vol: number) => {
-        const osc = ctx.createOscillator();
-        const voiceGain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = freq;
-        voiceGain.gain.value = vol;
-
-        if (typeof ctx.createStereoPanner === 'function') {
-          const panner = ctx.createStereoPanner();
-          panner.pan.value = pan;
-          osc.connect(voiceGain);
-          voiceGain.connect(panner);
-          panner.connect(lowpass);
-        } else {
-          osc.connect(voiceGain);
-          voiceGain.connect(lowpass);
-        }
-        osc.start();
-      };
-
-      // Mellow 10 Hz alpha-wave study hum anchored on warm A=432/216 Hz
-      // Plus subtle 324 Hz fifth harmonic so laptop speakers carry the tone clearly.
-      createVoice(216, -0.55, 0.32);
-      createVoice(226, 0.55, 0.32);
-      createVoice(108, 0, 0.22);
-      createVoice(324, 0, 0.12);
-
-      this.humGain = master;
-      this.humStarted = true;
-    }
-
-    this.setSmoothGain(ctx, this.humGain.gain, level * 0.45, 0.18);
-  }
-
-  public setBrownNoise(enabled: boolean, volumePercent: number): void {
-    const level = perceptualVolume(volumePercent);
-    if (!enabled) {
-      if (this.brownGain && this.ctx) {
-        this.setSmoothGain(this.ctx, this.brownGain.gain, 0, 0.16);
-      }
-      return;
-    }
-
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    if (!this.brownSource || !this.brownGain) {
-      const source = ctx.createBufferSource();
-      source.buffer = this.createNoiseBuffer(ctx, 'brown', 6);
-      source.loop = true;
-
-      const lowpass = ctx.createBiquadFilter();
-      lowpass.type = 'lowpass';
-      lowpass.frequency.value = 620;
-
-      const gain = ctx.createGain();
-      gain.gain.value = 0;
-
-      source.connect(lowpass);
-      lowpass.connect(gain);
-      gain.connect(this.getOutputBus(ctx));
-      source.start();
-
-      this.brownSource = source;
-      this.brownGain = gain;
-    }
-
-    this.setSmoothGain(ctx, this.brownGain.gain, level * 0.85, 0.15);
   }
 
   public playChime(muted: boolean): void {
