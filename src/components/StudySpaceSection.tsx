@@ -209,6 +209,32 @@ export function StudySpaceSection({
     setSecondsLeft(breakMinutes * 60);
   };
 
+  const toggleChannel = (
+    setter: React.Dispatch<React.SetStateAction<boolean>>,
+    current: boolean,
+    apply: (nextOn: boolean, vol: number) => void,
+    vol: number,
+  ) => {
+    const next = !current;
+    ambienceEngine.unlock();
+    apply(next, vol);
+    setter(next);
+  };
+
+  const changeChannelVolume = (
+    setter: React.Dispatch<React.SetStateAction<number>>,
+    rawVol: number,
+    isOn: boolean,
+    apply: (nextOn: boolean, vol: number) => void,
+  ) => {
+    const nextVol = Math.max(0, Math.min(100, rawVol));
+    if (isOn) {
+      ambienceEngine.unlock();
+      apply(true, nextVol);
+    }
+    setter(nextVol);
+  };
+
   const ambienceChannels = [
     {
       id: 'rain',
@@ -216,8 +242,10 @@ export function StudySpaceSection({
       icon: CloudRain,
       on: rainOn,
       vol: rainVol,
-      toggle: () => setRainOn((v) => !v),
-      setVol: setRainVol,
+      toggle: () =>
+        toggleChannel(setRainOn, rainOn, (n, v) => ambienceEngine.setRain(n, v), rainVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setRainVol, v, rainOn, (n, val) => ambienceEngine.setRain(n, val)),
     },
     {
       id: 'fire',
@@ -225,8 +253,10 @@ export function StudySpaceSection({
       icon: Flame,
       on: fireOn,
       vol: fireVol,
-      toggle: () => setFireOn((v) => !v),
-      setVol: setFireVol,
+      toggle: () =>
+        toggleChannel(setFireOn, fireOn, (n, v) => ambienceEngine.setFireplace(n, v), fireVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setFireVol, v, fireOn, (n, val) => ambienceEngine.setFireplace(n, val)),
     },
     {
       id: 'pad',
@@ -234,8 +264,10 @@ export function StudySpaceSection({
       icon: Music,
       on: padOn,
       vol: padVol,
-      toggle: () => setPadOn((v) => !v),
-      setVol: setPadVol,
+      toggle: () =>
+        toggleChannel(setPadOn, padOn, (n, v) => ambienceEngine.setPianoPad(n, v), padVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setPadVol, v, padOn, (n, val) => ambienceEngine.setPianoPad(n, val)),
     },
     {
       id: 'breeze',
@@ -243,8 +275,10 @@ export function StudySpaceSection({
       icon: Wind,
       on: breezeOn,
       vol: breezeVol,
-      toggle: () => setBreezeOn((v) => !v),
-      setVol: setBreezeVol,
+      toggle: () =>
+        toggleChannel(setBreezeOn, breezeOn, (n, v) => ambienceEngine.setBreeze(n, v), breezeVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setBreezeVol, v, breezeOn, (n, val) => ambienceEngine.setBreeze(n, val)),
     },
     {
       id: 'hum',
@@ -252,8 +286,10 @@ export function StudySpaceSection({
       icon: Waves,
       on: humOn,
       vol: humVol,
-      toggle: () => setHumOn((v) => !v),
-      setVol: setHumVol,
+      toggle: () =>
+        toggleChannel(setHumOn, humOn, (n, v) => ambienceEngine.setFocusHum(n, v), humVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setHumVol, v, humOn, (n, val) => ambienceEngine.setFocusHum(n, val)),
     },
     {
       id: 'brown',
@@ -261,8 +297,10 @@ export function StudySpaceSection({
       icon: AudioLines,
       on: brownOn,
       vol: brownVol,
-      toggle: () => setBrownOn((v) => !v),
-      setVol: setBrownVol,
+      toggle: () =>
+        toggleChannel(setBrownOn, brownOn, (n, v) => ambienceEngine.setBrownNoise(n, v), brownVol),
+      setVol: (v: number) =>
+        changeChannelVolume(setBrownVol, v, brownOn, (n, val) => ambienceEngine.setBrownNoise(n, val)),
     },
   ];
 
