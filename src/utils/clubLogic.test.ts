@@ -99,13 +99,13 @@ test('getMilestoneBadges unlocks based on study thresholds', () => {
     lifetimeMinutes: 180,
   });
   assert.equal(badges.length, 4);
-  assert.equal(badges[0].title, 'Warm Mug');
+  assert.equal(badges[0].title, 'First Lap');
   assert.equal(badges[0].unlocked, true);
-  assert.equal(badges[1].title, 'Midnight Watch');
+  assert.equal(badges[1].title, 'Three-Day Rhythm');
   assert.equal(badges[1].unlocked, true);
-  assert.equal(badges[2].title, 'Lantern Keeper');
+  assert.equal(badges[2].title, 'Endurance Driver');
   assert.equal(badges[2].unlocked, false);
-  assert.equal(badges[3].title, 'Keeper of the Library');
+  assert.equal(badges[3].title, 'Precision Club');
   assert.equal(badges[3].unlocked, false);
 });
 

@@ -5,7 +5,7 @@ import type {
   TimezoneOption,
 } from '../types/club';
 
-export const HERO_IMAGE_PATH = '/src/assets/images/hero_owl_study_1797784216873.jpg';
+export const HERO_IMAGE_PATH = '/src/assets/images/hero_porsche_studio_1797835884420.jpg';
 
 export const CLUB_LINKS = {
   youtube: 'https://www.youtube.com/',
@@ -19,10 +19,10 @@ export const TIMER_PRESETS: TimerPreset[] = [
 ];
 
 export const STUDY_QUOTES = [
-  'Progress is built one small promise at a time.',
-  'Quiet hours build loud results. Stay gentle with yourself.',
-  'Even a single focused session changes the shape of your day.',
-  'Show up for your future self — one page, one problem, one breath.',
+  'Precision is built one measured session at a time.',
+  'Quiet discipline builds lasting momentum. Stay consistent.',
+  'Form follows focus — strip away the noise and begin.',
+  'Show up for your future self — one block, one goal, one finish.',
 ];
 
 export const DEFAULT_WEEKLY_SCHEDULE: StreamSlotTemplate[] = [
@@ -55,7 +55,7 @@ export const DEFAULT_WEEKLY_SCHEDULE: StreamSlotTemplate[] = [
   {
     dayOffset: 4,
     kind: 'live',
-    title: 'Night owl session',
+    title: 'Evening deep focus',
     startUtcHour: 15,
     startUtcMinute: 30,
     durationHours: 4,

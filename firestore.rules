@@ -58,16 +58,18 @@ service cloud.firestore {
 
     function isValidDailyLog(data, userId, dateKey) {
       return data.keys().hasAll(['ownerId', 'dateKey', 'focusMinutes', 'sessionsCompleted', 'updatedAt'])
-        && data.keys().hasOnly(['ownerId', 'dateKey', 'focusMinutes', 'sessionsCompleted', 'goalText', 'committedSessions', 'lastRating', 'takeaway', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'dateKey', 'focusMinutes', 'sessionsCompleted', 'goalText', 'goalCompleted', 'committedSessions', 'lastRating', 'takeaway', 'reflectionCompleted', 'updatedAt'])
         && data.ownerId is string && data.ownerId == userId
         && data.dateKey is string && data.dateKey == dateKey && isValidDateKey(data.dateKey)
         && data.focusMinutes is number && data.focusMinutes >= 0 && data.focusMinutes <= 1440
         && data.sessionsCompleted is number && data.sessionsCompleted >= 0 && data.sessionsCompleted <= 100
         && data.updatedAt == request.time
         && (!('goalText' in data) || (data.goalText is string && data.goalText.size() <= 300))
+        && (!('goalCompleted' in data) || data.goalCompleted is bool)
         && (!('committedSessions' in data) || (data.committedSessions is number && data.committedSessions >= 1 && data.committedSessions <= 24))
         && (!('lastRating' in data) || (data.lastRating is number && data.lastRating >= 0 && data.lastRating <= 5))
-        && (!('takeaway' in data) || (data.takeaway is string && data.takeaway.size() <= 500));
+        && (!('takeaway' in data) || (data.takeaway is string && data.takeaway.size() <= 500))
+        && (!('reflectionCompleted' in data) || data.reflectionCompleted is bool);
     }
 
     function isValidPersonalHabit(data, userId) {
@@ -134,7 +136,7 @@ service cloud.firestore {
           && isValidDailyLog(incoming(), userId, dateKey)
           && incoming().ownerId == existing().ownerId
           && incoming().dateKey == existing().dateKey
-          && incoming().diff(existing()).affectedKeys().hasOnly(['focusMinutes', 'sessionsCompleted', 'goalText', 'committedSessions', 'lastRating', 'takeaway', 'updatedAt']);
+          && incoming().diff(existing()).affectedKeys().hasOnly(['focusMinutes', 'sessionsCompleted', 'goalText', 'goalCompleted', 'committedSessions', 'lastRating', 'takeaway', 'reflectionCompleted', 'updatedAt']);
         allow delete: if isValidId(userId) && isValidDateKey(dateKey) && isOwner(userId);
       }
 

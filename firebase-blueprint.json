@@ -55,6 +55,9 @@
           "type": "string",
           "maxLength": 300
         },
+        "goalCompleted": {
+          "type": "boolean"
+        },
         "committedSessions": {
           "type": "number"
         },
@@ -64,6 +67,9 @@
         "takeaway": {
           "type": "string",
           "maxLength": 500
+        },
+        "reflectionCompleted": {
+          "type": "boolean"
         },
         "updatedAt": {
           "type": "string",

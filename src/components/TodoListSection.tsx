@@ -31,11 +31,11 @@ interface TodoListSectionProps {
 
 const PRIORITY_STYLE: Record<
   TodoPriority,
-  { label: string; dot: string; text: string }
+  { label: string; text: string }
 > = {
-  high: { label: 'High', dot: 'bg-[#e58b7b]', text: 'text-[#f0a292]' },
-  medium: { label: 'Medium', dot: 'bg-[#e9be81]', text: 'text-[#e9be81]' },
-  low: { label: 'Low', dot: 'bg-[#a7c9b6]', text: 'text-[#a7c9b6]' },
+  high: { label: 'High priority', text: 'text-[#e54856]' },
+  medium: { label: 'Medium', text: 'text-[#c9ced6]' },
+  low: { label: 'Low', text: 'text-[#7cb992]' },
 };
 
 export function TodoListSection({
@@ -107,10 +107,10 @@ export function TodoListSection({
             <CheckSquare className="w-[18px] h-[18px]" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-[22px] sm:text-[23px] text-[#f4ece2] leading-snug">
+            <h2 className="font-display text-[22px] sm:text-[23px] font-medium text-[#f2f3f5] leading-snug tracking-[-0.015em]">
               To-do list
             </h2>
-            <p className="text-[13.5px] text-[#9aa8b8] mt-0.5">
+            <p className="text-[13.5px] text-[#949ba8] mt-0.5">
               Keep your daily tasks close and check them off as you go.
             </p>
           </div>
@@ -120,7 +120,7 @@ export function TodoListSection({
         <div
           role="tablist"
           aria-label="Filter tasks"
-          className="inline-flex items-center p-1 rounded-[10px] bg-[#131b26] border border-[#2d3a4b] self-start sm:self-auto"
+          className="inline-flex items-center p-1 rounded-[7px] bg-[#0d0f13] border border-[#262a33] self-start sm:self-auto"
         >
           {(['all', 'active', 'completed'] as TodoFilter[]).map((key) => {
             const active = filter === key;
@@ -133,10 +133,10 @@ export function TodoListSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setFilter(key)}
-                className={`btn-press px-3 py-1.5 rounded-[7px] text-[12.5px] font-medium cursor-pointer whitespace-nowrap tabular-nums ${
+                className={`btn-press px-3 py-1.5 rounded-[5px] text-[12.5px] font-medium cursor-pointer whitespace-nowrap tabular-nums ${
                   active
-                    ? 'bg-[#2c3a4c] text-[#f4ece2]'
-                    : 'text-[#9aa8b8] hover:text-[#f4ece2]'
+                    ? 'bg-[#21252e] text-[#f2f3f5]'
+                    : 'text-[#949ba8] hover:text-[#f2f3f5]'
                 }`}
               >
                 {label} <span className="opacity-70 ml-0.5">{counts[key]}</span>
@@ -158,7 +158,7 @@ export function TodoListSection({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder="Add a task — e.g. Finish chapter 4 practice set"
-          className="flex-1 rounded-[9px] bg-[#1b2533] border border-[#3d4c5b] px-3.5 py-2.5 text-[13.5px] text-[#f4ece2] placeholder:text-[#7c8c9e] focus:outline-none focus:border-[#e9be81]"
+          className="flex-1 rounded-[7px] bg-[#13151a] border border-[#323844] px-3.5 py-2.5 text-[13.5px] text-[#f2f3f5] placeholder:text-[#7c8391] focus:outline-none focus:border-[#c81e2c]"
         />
 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
@@ -166,7 +166,7 @@ export function TodoListSection({
             aria-label="Task priority"
             value={priority}
             onChange={(e) => setPriority(e.target.value as TodoPriority)}
-            className="rounded-[9px] bg-[#1b2533] border border-[#3d4c5b] px-3 py-2.5 text-[13px] text-[#f4ece2] focus:outline-none focus:border-[#e9be81] cursor-pointer"
+            className="rounded-[7px] bg-[#13151a] border border-[#323844] px-3 py-2.5 text-[13px] text-[#f2f3f5] focus:outline-none focus:border-[#c81e2c] cursor-pointer"
           >
             <option value="high">High priority</option>
             <option value="medium">Medium</option>
@@ -178,13 +178,13 @@ export function TodoListSection({
             aria-label="Task due date"
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
-            className="rounded-[9px] bg-[#1b2533] border border-[#3d4c5b] px-3 py-2.5 text-[13px] text-[#c3cbd3] focus:outline-none focus:border-[#e9be81] tabular-nums"
+            className="rounded-[7px] bg-[#13151a] border border-[#323844] px-3 py-2.5 text-[13px] text-[#c9ced6] focus:outline-none focus:border-[#c81e2c] tabular-nums"
           />
 
           <button
             type="submit"
             disabled={!text.trim()}
-            className="btn-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[9px] bg-[#e9be81] text-[#252323] text-[13.5px] font-semibold hover:bg-[#f2cc95] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
+            className="btn-press inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-[7px] bg-[#f2f3f5] text-[#0b0c0f] text-[13.5px] font-semibold hover:bg-white disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 stroke-[2.25]" aria-hidden="true" />
             <span>Add task</span>
@@ -195,7 +195,7 @@ export function TodoListSection({
       {/* Task list */}
       {visibleTodos.length === 0 ? (
         <div className="study-inner-card px-5 py-9 text-center">
-          <p className="text-[13.5px] text-[#9aa8b8]">
+          <p className="text-[13.5px] text-[#949ba8]">
             {todos.length === 0
               ? 'No tasks yet. Add your first task above to stay organized.'
               : filter === 'active'
@@ -239,13 +239,13 @@ export function TodoListSection({
                       onKeyDown={(e) => {
                         if (e.key === 'Escape') setEditingId(null);
                       }}
-                      className="flex-1 rounded-[8px] bg-[#1b2533] border border-[#e9be81]/70 px-3 py-1.5 text-[13.5px] text-[#f4ece2] focus:outline-none"
+                      className="flex-1 rounded-[6px] bg-[#13151a] border border-[#c81e2c]/80 px-3 py-1.5 text-[13.5px] text-[#f2f3f5] focus:outline-none"
                     />
                     <select
                       aria-label="Edit task priority"
                       value={editPriority}
                       onChange={(e) => setEditPriority(e.target.value as TodoPriority)}
-                      className="rounded-[8px] bg-[#1b2533] border border-[#3d4c5b] px-2.5 py-1.5 text-[12.5px] text-[#f4ece2] focus:outline-none focus:border-[#e9be81]"
+                      className="rounded-[6px] bg-[#13151a] border border-[#323844] px-2.5 py-1.5 text-[12.5px] text-[#f2f3f5] focus:outline-none focus:border-[#c81e2c]"
                     >
                       <option value="high">High</option>
                       <option value="medium">Medium</option>
@@ -256,12 +256,12 @@ export function TodoListSection({
                       aria-label="Edit task due date"
                       value={editDueDate}
                       onChange={(e) => setEditDueDate(e.target.value)}
-                      className="rounded-[8px] bg-[#1b2533] border border-[#3d4c5b] px-2.5 py-1.5 text-[12.5px] text-[#c3cbd3] focus:outline-none focus:border-[#e9be81] tabular-nums"
+                      className="rounded-[6px] bg-[#13151a] border border-[#323844] px-2.5 py-1.5 text-[12.5px] text-[#c9ced6] focus:outline-none focus:border-[#c81e2c] tabular-nums"
                     />
                     <div className="flex items-center gap-1.5">
                       <button
                         type="submit"
-                        className="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-[8px] bg-[#e9be81] text-[#252323] text-[12.5px] font-semibold hover:bg-[#f2cc95] cursor-pointer"
+                        className="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-[6px] bg-[#f2f3f5] text-[#0b0c0f] text-[12.5px] font-semibold hover:bg-white cursor-pointer"
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                         <span>Save</span>
@@ -270,7 +270,7 @@ export function TodoListSection({
                         type="button"
                         aria-label="Cancel edit"
                         onClick={() => setEditingId(null)}
-                        className="btn-press p-1.5 rounded-[8px] border border-[#3d4c5b] text-[#9aa8b8] hover:text-[#f4ece2] hover:bg-[#1f2b3a] cursor-pointer"
+                        className="btn-press p-1.5 rounded-[6px] border border-[#323844] text-[#949ba8] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -286,8 +286,8 @@ export function TodoListSection({
                       onClick={() => onToggleTodo(item.id)}
                       className={`btn-press w-5 h-5 rounded-full shrink-0 inline-flex items-center justify-center border cursor-pointer ${
                         item.completed
-                          ? 'bg-[#a7c9b6] border-[#a7c9b6] text-[#17261f]'
-                          : 'border-[#4c5e73] hover:border-[#e9be81]'
+                          ? 'bg-[#7cb992] border-[#7cb992] text-[#0d1912]'
+                          : 'border-[#4a5160] hover:border-[#c81e2c]'
                       }`}
                     >
                       {item.completed && <Check className="w-3 h-3 stroke-[2.75]" />}
@@ -300,25 +300,25 @@ export function TodoListSection({
                     >
                       <p
                         className={`text-[14px] leading-snug break-words transition-colors ${
-                          item.completed ? 'line-through text-[#7c8c9e]' : 'text-[#f4ece2]'
+                          item.completed ? 'line-through text-[#7b8290]' : 'text-[#f2f3f5]'
                         }`}
                       >
                         {item.text}
                       </p>
-                      <div className="flex flex-wrap items-center gap-3 mt-1 text-[11.5px]">
-                        <span className={`inline-flex items-center gap-1.5 ${pStyle.text}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full ${pStyle.dot}`} aria-hidden="true" />
-                          <span>{pStyle.label}</span>
-                        </span>
+                      <div className="flex flex-wrap items-center gap-2 mt-1 text-[11.5px] text-[#949ba8]">
+                        <span className={pStyle.text}>{pStyle.label}</span>
                         {dueLabel && (
-                          <span
-                            className={`inline-flex items-center gap-1 tabular-nums ${
-                              isOverdue ? 'text-[#f0a292]' : 'text-[#9aa8b8]'
-                            }`}
-                          >
-                            <Calendar className="w-3 h-3" aria-hidden="true" />
-                            <span>{isOverdue ? `Overdue · ${dueLabel}` : dueLabel}</span>
-                          </span>
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span
+                              className={`inline-flex items-center gap-1 tabular-nums ${
+                                isOverdue ? 'text-[#e54856]' : 'text-[#949ba8]'
+                              }`}
+                            >
+                              <Calendar className="w-3 h-3" aria-hidden="true" />
+                              <span>{isOverdue ? `Overdue · ${dueLabel}` : dueLabel}</span>
+                            </span>
+                          </>
                         )}
                       </div>
                     </div>
@@ -328,7 +328,7 @@ export function TodoListSection({
                         type="button"
                         aria-label={`Edit task ${item.text}`}
                         onClick={() => startEditing(item)}
-                        className="btn-press p-1.5 rounded-lg text-[#8d9cae] hover:text-[#e9be81] hover:bg-[#1f2b3a] cursor-pointer"
+                        className="btn-press p-1.5 rounded-md text-[#8b92a0] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
                       >
                         <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -336,7 +336,7 @@ export function TodoListSection({
                         type="button"
                         aria-label={`Delete task ${item.text}`}
                         onClick={() => onDeleteTodo(item.id)}
-                        className="btn-press p-1.5 rounded-lg text-[#8d9cae] hover:text-[#f0a292] hover:bg-[#1f2b3a] cursor-pointer"
+                        className="btn-press p-1.5 rounded-md text-[#8b92a0] hover:text-[#e54856] hover:bg-[#1a1d24] cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -350,7 +350,7 @@ export function TodoListSection({
       )}
 
       {/* Footer status row */}
-      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-[#2d3a4b]/60 text-[12px] text-[#8d9cae]">
+      <div className="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-[#22262e] text-[12px] text-[#8b92a0]">
         <p className="tabular-nums">
           {counts.active} remaining · {counts.completed} completed —{' '}
           {isCloudSynced
@@ -362,7 +362,7 @@ export function TodoListSection({
           <button
             type="button"
             onClick={onClearCompleted}
-            className="btn-press text-[12.5px] font-medium text-[#c3cbd3] hover:text-[#f0a292] underline underline-offset-4 cursor-pointer"
+            className="btn-press text-[12.5px] font-medium text-[#c9ced6] hover:text-[#e54856] underline underline-offset-4 cursor-pointer"
           >
             Clear completed
           </button>

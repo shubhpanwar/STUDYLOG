@@ -7,9 +7,11 @@ export interface DailyStudyLog {
   focusMinutes: number;
   sessionsCompleted: number;
   goalText: string;
+  goalCompleted?: boolean;
   committedSessions: number;
   lastRating: number;
   takeaway: string;
+  reflectionCompleted?: boolean;
   updatedAt: string;
 }
 

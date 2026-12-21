@@ -11,7 +11,7 @@ import { CLUB_LINKS, STUDY_TIPS } from '../data/clubData';
 import type { StudyTip } from '../types/club';
 
 function TipIcon({ iconKey }: { iconKey: StudyTip['iconKey'] }) {
-  const cls = 'w-[18px] h-[18px] text-[#e9be81]';
+  const cls = 'w-[18px] h-[18px] text-[#e54856]';
   switch (iconKey) {
     case 'clock':
       return <Clock className={cls} aria-hidden="true" />;
@@ -38,11 +38,11 @@ export function StudyTipsAndFooter() {
             <BookOpen className="w-[18px] h-[18px]" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-[22px] sm:text-[23px] text-[#f4ece2] leading-snug">
+            <h2 className="font-display text-[22px] sm:text-[23px] font-medium text-[#f2f3f5] leading-snug tracking-[-0.015em]">
               Shubh’s study tips
             </h2>
-            <p className="text-[13.5px] text-[#9aa8b8] mt-0.5">
-              A growing collection of focus and learning strategies.
+            <p className="text-[13.5px] text-[#949ba8] mt-0.5">
+              A focused collection of practical learning strategies.
             </p>
           </div>
         </div>
@@ -56,10 +56,10 @@ export function StudyTipsAndFooter() {
               <div className="mb-1">
                 <TipIcon iconKey={tip.iconKey} />
               </div>
-              <h3 className="text-[15.5px] font-semibold text-[#f4ece2]">
+              <h3 className="font-display text-[16px] font-medium text-[#f2f3f5]">
                 {tip.title}
               </h3>
-              <p className="text-[13.5px] text-[#9aa8b8] leading-relaxed">
+              <p className="text-[13.5px] text-[#949ba8] leading-relaxed">
                 {tip.description}
               </p>
             </article>
@@ -73,49 +73,50 @@ export function StudyTipsAndFooter() {
           <Camera className="w-[18px] h-[18px]" aria-hidden="true" />
         </div>
         <div>
-          <h2 className="font-display text-[21px] text-[#f4ece2] leading-snug">
+          <h2 className="font-display text-[20px] font-medium text-[#f2f3f5] leading-snug tracking-[-0.01em]">
             Wallpapers
           </h2>
-          <p className="text-[13.5px] text-[#9aa8b8] mt-0.5">
-            Coming soon: cozy owl-desk wallpapers made for your study setup. ♡
+          <p className="text-[13.5px] text-[#949ba8] mt-0.5">
+            Coming soon: dark-studio Porsche-inspired wallpapers crafted for your desk setup.
           </p>
         </div>
       </section>
 
       {/* Footer */}
-      <footer className="pt-5 pb-10 border-t border-[#2d3a4b]/70 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#9aa8b8]">
+      <footer className="pt-6 pb-10 border-t border-[#22262e] flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-[#949ba8]">
         <a
           href="#top"
-          className="inline-flex items-center gap-2.5 text-[#f4ece2] whitespace-nowrap"
+          className="inline-flex items-center gap-2.5 text-[#f2f3f5] whitespace-nowrap"
         >
           <span
             aria-hidden="true"
-            className="w-7 h-7 rounded-full border border-[#e9be81]/45 bg-[#e9be81]/10 flex items-center justify-center text-[#e9be81]"
+            className="w-7 h-7 rounded-[6px] border border-[#3a404c] bg-[#14161a] flex items-center justify-center text-[#f2f3f5]"
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 3a6.5 6.5 0 1 0 9 9 9 9 0 1 1-9-9Z" />
-              <path d="M17 5l.6 1.8L19.4 7l-1.8.6L17 9.4l-.6-1.8L14.6 7l1.8-.6Z" />
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3L20 6.5V13C20 17.5 16.5 20.4 12 22C7.5 20.4 4 17.5 4 13V6.5L12 3Z" />
+              <line x1="12" y1="7" x2="12" y2="17" stroke="#c81e2c" strokeWidth="1.8" />
+              <line x1="7.5" y1="11.5" x2="16.5" y2="11.5" />
             </svg>
           </span>
-          <span className="font-display text-[16px]">
-            Shubh’s <em className="italic font-normal">World</em>
+          <span className="font-display text-[15.5px] font-semibold tracking-[-0.01em]">
+            Shubh’s <span className="font-normal text-[#c9ced6]">World</span>
           </span>
         </a>
 
-        <p className="text-[#9aa8b8]">Study together. Grow together. ♡</p>
+        <p className="text-[#949ba8]">Focus with purpose. Drive your day.</p>
 
         <div className="flex items-center gap-5">
           <a
             href={CLUB_LINKS.youtube}
             target="_blank"
             rel="noreferrer"
-            className="hover:text-[#f4ece2] transition-colors"
+            className="hover:text-[#f2f3f5] transition-colors"
           >
             YouTube
           </a>
           <a
             href="#focus"
-            className="hover:text-[#f4ece2] transition-colors"
+            className="hover:text-[#f2f3f5] transition-colors"
           >
             Study room
           </a>

@@ -196,28 +196,28 @@ export function getMilestoneBadges(
   }> = [
     {
       id: 'sessions-1',
-      title: 'Warm Mug',
+      title: 'First Lap',
       requirementLabel: 'Finish 1 focus session',
       threshold: 1,
       metric: 'sessions',
     },
     {
       id: 'streak-3',
-      title: 'Midnight Watch',
+      title: 'Three-Day Rhythm',
       requirementLabel: 'Reach a 3-day study streak',
       threshold: 3,
       metric: 'streak',
     },
     {
       id: 'minutes-300',
-      title: 'Lantern Keeper',
+      title: 'Endurance Driver',
       requirementLabel: 'Log 5 hours (300m) of focus',
       threshold: 300,
       metric: 'minutes',
     },
     {
       id: 'sessions-15',
-      title: 'Keeper of the Library',
+      title: 'Precision Club',
       requirementLabel: 'Complete 15 focus sessions',
       threshold: 15,
       metric: 'sessions',

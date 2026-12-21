@@ -77,9 +77,11 @@ function makeEmptyDailyLog(dateKey: string): DailyStudyLog {
     focusMinutes: 0,
     sessionsCompleted: 0,
     goalText: '',
+    goalCompleted: false,
     committedSessions: 3,
     lastRating: 0,
     takeaway: '',
+    reflectionCompleted: false,
     updatedAt: new Date().toISOString(),
   };
 }
@@ -266,7 +268,7 @@ export function useClubStore() {
         } else {
           await setDoc(doc(db, 'users', uid), {
             ownerId: uid,
-            displayName: sanitizeText(nextUser.displayName || 'Owl Scholar', 60) || 'Owl Scholar',
+            displayName: sanitizeText(nextUser.displayName || 'Member', 60) || 'Member',
             timezone,
             updatedAt: serverTimestamp(),
           });
@@ -281,9 +283,11 @@ export function useClubStore() {
               focusMinutes: Number(data.focusMinutes) || 0,
               sessionsCompleted: Number(data.sessionsCompleted) || 0,
               goalText: String(data.goalText || ''),
+              goalCompleted: Boolean(data.goalCompleted),
               committedSessions: Number(data.committedSessions) || 3,
               lastRating: Number(data.lastRating) || 0,
               takeaway: String(data.takeaway || ''),
+              reflectionCompleted: Boolean(data.reflectionCompleted),
               updatedAt: data.updatedAt?.toDate?.()?.toISOString?.() || new Date().toISOString(),
             };
           });
@@ -364,6 +368,7 @@ export function useClubStore() {
           focusMinutes: clampInt(log.focusMinutes, 0, BLUEPRINT_LIMITS.focusMinutesDailyMax),
           sessionsCompleted: clampInt(log.sessionsCompleted, 0, BLUEPRINT_LIMITS.sessionsDailyMax),
           goalText: sanitizeText(log.goalText, BLUEPRINT_LIMITS.goalTextMax),
+          goalCompleted: Boolean(log.goalCompleted),
           committedSessions: clampInt(
             log.committedSessions,
             BLUEPRINT_LIMITS.committedMin,
@@ -371,6 +376,7 @@ export function useClubStore() {
           ),
           lastRating: clampInt(log.lastRating, 0, 5),
           takeaway: sanitizeText(log.takeaway, BLUEPRINT_LIMITS.takeawayMax),
+          reflectionCompleted: Boolean(log.reflectionCompleted),
           updatedAt: serverTimestamp(),
         });
       } catch (err) {
@@ -401,7 +407,7 @@ export function useClubStore() {
             doc(db, 'users', user.uid),
             {
               ownerId: user.uid,
-              displayName: sanitizeText(user.displayName || 'Owl Scholar', 60) || 'Owl Scholar',
+              displayName: sanitizeText(user.displayName || 'Member', 60) || 'Member',
               timezone: sanitizeText(iana, 64),
               updatedAt: serverTimestamp(),
             },
@@ -439,7 +445,19 @@ export function useClubStore() {
   );
 
   const updateTodayLogFields = useCallback(
-    (patch: Partial<Pick<DailyStudyLog, 'goalText' | 'committedSessions' | 'lastRating' | 'takeaway'>>) => {
+    (
+      patch: Partial<
+        Pick<
+          DailyStudyLog,
+          | 'goalText'
+          | 'goalCompleted'
+          | 'committedSessions'
+          | 'lastRating'
+          | 'takeaway'
+          | 'reflectionCompleted'
+        >
+      >,
+    ) => {
       let nextLog: DailyStudyLog | null = null;
       setDailyLogs((prev) => {
         const current = prev[todayKey] || makeEmptyDailyLog(todayKey);
@@ -449,6 +467,8 @@ export function useClubStore() {
             patch.goalText !== undefined
               ? patch.goalText.slice(0, BLUEPRINT_LIMITS.goalTextMax)
               : current.goalText,
+          goalCompleted:
+            patch.goalCompleted !== undefined ? patch.goalCompleted : Boolean(current.goalCompleted),
           committedSessions:
             patch.committedSessions !== undefined
               ? clampInt(
@@ -463,6 +483,10 @@ export function useClubStore() {
             patch.takeaway !== undefined
               ? patch.takeaway.slice(0, BLUEPRINT_LIMITS.takeawayMax)
               : current.takeaway,
+          reflectionCompleted:
+            patch.reflectionCompleted !== undefined
+              ? patch.reflectionCompleted
+              : Boolean(current.reflectionCompleted),
           updatedAt: new Date().toISOString(),
         };
         nextLog = updated;

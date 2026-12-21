@@ -19,7 +19,7 @@ function ShubhsWorldApp() {
   const isCloudSynced = Boolean(club.user?.emailVerified);
 
   return (
-    <div className="min-h-screen bg-[#141c27] text-[#f4ece2]">
+    <div className="min-h-screen bg-[#0b0c0f] text-[#f2f3f5]">
       <Header />
 
       <main className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 space-y-6 animate-fade-up">
@@ -84,7 +84,7 @@ function ShubhsWorldApp() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[10px] bg-[#1b2533] border border-[#e9be81]/50 text-[13px] text-[#f4ece2] shadow-xl shadow-black/40 animate-toast-in"
+          className="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-[8px] bg-[#13151a] border border-[#c81e2c]/60 text-[13px] text-[#f2f3f5] shadow-2xl shadow-black/60 animate-toast-in"
         >
           {club.syncNotice}
         </div>

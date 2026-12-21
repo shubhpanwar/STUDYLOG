@@ -122,10 +122,10 @@ export function ScheduleSection({
             <Calendar className="w-[18px] h-[18px]" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-[22px] sm:text-[23px] text-[#f4ece2] leading-snug">
+            <h2 className="font-display text-[22px] sm:text-[23px] font-medium text-[#f2f3f5] leading-snug tracking-[-0.015em]">
               Weekly Shubh’s Schedule
             </h2>
-            <p className="text-[13.5px] text-[#9aa8b8] mt-0.5">
+            <p className="text-[13.5px] text-[#949ba8] mt-0.5">
               Weekly plans · automatically converted to your time zone.
             </p>
           </div>
@@ -135,10 +135,10 @@ export function ScheduleSection({
           <button
             type="button"
             onClick={() => (editing ? setEditing(false) : openEditor())}
-            className={`btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[9px] border text-[13px] font-medium cursor-pointer whitespace-nowrap ${
+            className={`btn-press inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[7px] border text-[13px] font-medium cursor-pointer whitespace-nowrap ${
               editing
-                ? 'border-[#e9be81]/70 bg-[#e9be81]/14 text-[#e9be81]'
-                : 'border-[#3d4c5b] bg-[#131b26] text-[#f4ece2] hover:border-[#e9be81]/60 hover:bg-[#1f2b3a]'
+                ? 'border-[#c81e2c] bg-[#c81e2c]/14 text-[#f2f3f5]'
+                : 'border-[#323844] bg-[#0d0f13] text-[#f2f3f5] hover:border-[#c81e2c]/60 hover:bg-[#1a1d24]'
             }`}
           >
             {editing ? (
@@ -148,20 +148,20 @@ export function ScheduleSection({
               </>
             ) : (
               <>
-                <Pencil className="w-3.5 h-3.5 text-[#e9be81]" aria-hidden="true" />
+                <Pencil className="w-3.5 h-3.5 text-[#e54856]" aria-hidden="true" />
                 <span>Edit</span>
               </>
             )}
           </button>
 
           <label className="inline-flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#e9be81] shrink-0" aria-hidden="true" />
+            <Clock className="w-4 h-4 text-[#e54856] shrink-0" aria-hidden="true" />
             <span className="sr-only">Your time zone</span>
             <select
               aria-label="Your time zone"
               value={resolvedTimezone}
               onChange={(e) => onChangeTimezone(e.target.value)}
-              className="rounded-[9px] bg-[#131b26] border border-[#3d4c5b] px-3.5 py-2 text-[13px] text-[#f4ece2] focus:outline-none focus:border-[#e9be81] cursor-pointer min-w-[175px] transition-colors"
+              className="rounded-[7px] bg-[#0d0f13] border border-[#323844] px-3.5 py-2 text-[13px] text-[#f2f3f5] focus:outline-none focus:border-[#c81e2c] cursor-pointer min-w-[175px] transition-colors"
             >
               {TIMEZONE_OPTIONS.map((tz) => (
                 <option key={tz.id} value={tz.iana}>
@@ -177,7 +177,7 @@ export function ScheduleSection({
       {editing && (
         <form
           onSubmit={handleSave}
-          className="mb-5 p-4 sm:p-5 rounded-[11px] bg-[#131b26]/95 border border-[#e9be81]/35 animate-panel-reveal"
+          className="mb-5 p-4 sm:p-5 rounded-[8px] bg-[#0d0f13] border border-[#c81e2c]/40 animate-panel-reveal"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
             {draft.map((slot) => {
@@ -189,10 +189,10 @@ export function ScheduleSection({
               return (
                 <div
                   key={slot.dayOffset}
-                  className="p-3.5 rounded-[10px] bg-[#1b2533] border border-[#2d3a4b] flex flex-col gap-2.5"
+                  className="p-3.5 rounded-[7px] bg-[#13151a] border border-[#262a33] flex flex-col gap-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[12.5px] font-semibold text-[#e9be81]">
+                    <span className="text-[12.5px] font-semibold text-[#e54856]">
                       {WEEKDAY_NAMES[slot.dayOffset]}
                     </span>
                     <select
@@ -203,7 +203,7 @@ export function ScheduleSection({
                           kind: e.target.value as StreamSlotTemplate['kind'],
                         })
                       }
-                      className="rounded-md bg-[#131b26] border border-[#3d4c5b] px-2 py-1 text-[11.5px] text-[#c3cbd3] focus:outline-none focus:border-[#e9be81] cursor-pointer"
+                      className="rounded-[5px] bg-[#0d0f13] border border-[#323844] px-2 py-1 text-[11.5px] text-[#c9ced6] focus:outline-none focus:border-[#c81e2c] cursor-pointer"
                     >
                       <option value="live">Timed session</option>
                       <option value="all-day">All-day</option>
@@ -219,12 +219,12 @@ export function ScheduleSection({
                     value={slot.title}
                     onChange={(e) => updateDraftSlot(slot.dayOffset, { title: e.target.value })}
                     placeholder="Plan title"
-                    className="w-full rounded-md bg-[#131b26] border border-[#3d4c5b] px-2.5 py-1.5 text-[13px] text-[#f4ece2] placeholder:text-[#7c8c9e] focus:outline-none focus:border-[#e9be81]"
+                    className="w-full rounded-[6px] bg-[#0d0f13] border border-[#323844] px-2.5 py-1.5 text-[13px] text-[#f2f3f5] placeholder:text-[#7c8391] focus:outline-none focus:border-[#c81e2c]"
                   />
 
                   {slot.kind === 'live' ? (
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="block text-[11px] text-[#9aa8b8]">
+                      <label className="block text-[11px] text-[#949ba8]">
                         Start
                         <input
                           type="time"
@@ -237,10 +237,10 @@ export function ScheduleSection({
                               startUtcMinute: utc.minute,
                             });
                           }}
-                          className="mt-1 w-full rounded-md bg-[#131b26] border border-[#3d4c5b] px-2 py-1 text-[12px] text-[#f4ece2] tabular-nums focus:outline-none focus:border-[#e9be81]"
+                          className="mt-1 w-full rounded-[6px] bg-[#0d0f13] border border-[#323844] px-2 py-1 text-[12px] text-[#f2f3f5] tabular-nums focus:outline-none focus:border-[#c81e2c]"
                         />
                       </label>
-                      <label className="block text-[11px] text-[#9aa8b8]">
+                      <label className="block text-[11px] text-[#949ba8]">
                         Hours
                         <input
                           type="number"
@@ -254,7 +254,7 @@ export function ScheduleSection({
                               durationHours: Number(e.target.value) || 1,
                             })
                           }
-                          className="mt-1 w-full rounded-md bg-[#131b26] border border-[#3d4c5b] px-2 py-1 text-[12px] text-[#f4ece2] tabular-nums focus:outline-none focus:border-[#e9be81]"
+                          className="mt-1 w-full rounded-[6px] bg-[#0d0f13] border border-[#323844] px-2 py-1 text-[12px] text-[#f2f3f5] tabular-nums focus:outline-none focus:border-[#c81e2c]"
                         />
                       </label>
                     </div>
@@ -266,7 +266,7 @@ export function ScheduleSection({
                       value={slot.subtitle ?? ''}
                       onChange={(e) => updateDraftSlot(slot.dayOffset, { subtitle: e.target.value })}
                       placeholder={slot.kind === 'all-day' ? 'Flexible start' : 'Short note'}
-                      className="w-full rounded-md bg-[#131b26] border border-[#3d4c5b] px-2.5 py-1.5 text-[12.5px] text-[#c3cbd3] placeholder:text-[#7c8c9e] focus:outline-none focus:border-[#e9be81]"
+                      className="w-full rounded-[6px] bg-[#0d0f13] border border-[#323844] px-2.5 py-1.5 text-[12.5px] text-[#c9ced6] placeholder:text-[#7c8391] focus:outline-none focus:border-[#c81e2c]"
                     />
                   )}
                 </div>
@@ -274,8 +274,8 @@ export function ScheduleSection({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2d3a4b]">
-            <p className="text-[12px] text-[#9aa8b8]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#22262e]">
+            <p className="text-[12px] text-[#949ba8]">
               {isAdmin
                 ? 'Saving publishes this schedule live in Firestore for everyone.'
                 : 'Changes save on this device. Sign in as Shubh to publish for everyone.'}
@@ -284,7 +284,7 @@ export function ScheduleSection({
               <button
                 type="button"
                 onClick={handleReset}
-                className="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-[9px] border border-[#3d4c5b] text-[12.5px] text-[#c3cbd3] hover:text-[#f4ece2] hover:bg-[#1f2b3a] cursor-pointer"
+                className="btn-press inline-flex items-center gap-1.5 px-3 py-2 rounded-[7px] border border-[#323844] text-[12.5px] text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Reset defaults</span>
@@ -292,13 +292,13 @@ export function ScheduleSection({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="btn-press px-3.5 py-2 rounded-[9px] border border-[#3d4c5b] text-[12.5px] text-[#c3cbd3] hover:text-[#f4ece2] hover:bg-[#1f2b3a] cursor-pointer"
+                className="btn-press px-3.5 py-2 rounded-[7px] border border-[#323844] text-[12.5px] text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[9px] bg-[#e9be81] text-[#252323] text-[13px] font-semibold hover:bg-[#f2cc95] cursor-pointer"
+                className="btn-press inline-flex items-center gap-1.5 px-4 py-2 rounded-[7px] bg-[#f2f3f5] text-[#0b0c0f] text-[13px] font-semibold hover:bg-white cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
                 <span>Save schedule</span>
@@ -314,12 +314,12 @@ export function ScheduleSection({
           type="button"
           onClick={() => setWeekOffset((o) => o - 1)}
           aria-label="Previous week"
-          className="btn-press w-8 h-8 rounded-lg flex items-center justify-center text-[#c3cbd3] hover:text-[#f4ece2] hover:bg-[#212d3e] cursor-pointer"
+          className="btn-press w-8 h-8 rounded-[6px] flex items-center justify-center text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        <strong className="text-[14.5px] font-semibold text-[#f4ece2] tabular-nums">
+        <strong className="text-[14.5px] font-semibold text-[#f2f3f5] tabular-nums">
           {formatWeekRangeLabel(displayedMonday)}
         </strong>
 
@@ -327,7 +327,7 @@ export function ScheduleSection({
           type="button"
           onClick={() => setWeekOffset((o) => o + 1)}
           aria-label="Next week"
-          className="btn-press w-8 h-8 rounded-lg flex items-center justify-center text-[#c3cbd3] hover:text-[#f4ece2] hover:bg-[#212d3e] cursor-pointer"
+          className="btn-press w-8 h-8 rounded-[6px] flex items-center justify-center text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1a1d24] cursor-pointer"
         >
           <ChevronRight className="w-4 h-4" aria-hidden="true" />
         </button>
@@ -335,7 +335,7 @@ export function ScheduleSection({
         <button
           type="button"
           onClick={() => setWeekOffset(0)}
-          className="btn-press text-[13px] font-medium text-[#e9be81] hover:text-[#f2cc95] ml-1 cursor-pointer"
+          className="btn-press text-[13px] font-medium text-[#e54856] hover:text-[#f06e7a] ml-1 cursor-pointer"
         >
           This week
         </button>
@@ -346,9 +346,9 @@ export function ScheduleSection({
         {cards.map(({ slot, formatted }) => {
           const isToday = formatted.dateKey === todayKey;
           const borderColor = isToday
-            ? 'rgba(233, 190, 129, 0.72)'
+            ? 'rgba(200, 30, 44, 0.8)'
             : slot.kind === 'all-day'
-              ? 'rgba(167, 201, 182, 0.35)'
+              ? 'rgba(124, 185, 146, 0.32)'
               : undefined;
 
           return (
@@ -358,34 +358,34 @@ export function ScheduleSection({
               className="study-inner-card study-inner-card-lift p-3.5 flex flex-col min-h-[146px]"
             >
               <div className="flex items-center justify-between text-[12.5px] mb-3">
-                <span className={isToday ? 'text-[#e9be81] font-semibold' : 'text-[#c3cbd3]'}>
+                <span className={isToday ? 'text-[#e54856] font-semibold' : 'text-[#c9ced6]'}>
                   {formatted.weekday}
                 </span>
-                <span className="text-[#9aa8b8] tabular-nums">{formatted.dayNum}</span>
+                <span className="text-[#949ba8] tabular-nums">{formatted.dayNum}</span>
               </div>
 
               <div className="mb-2">
                 {slot.kind === 'live' && (
-                  <Moon className="w-4 h-4 text-[#b9cbe6]" aria-hidden="true" />
+                  <Moon className="w-4 h-4 text-[#b4bbc7]" aria-hidden="true" />
                 )}
                 {slot.kind === 'all-day' && (
-                  <Sun className="w-4 h-4 text-[#e9be81]" aria-hidden="true" />
+                  <Sun className="w-4 h-4 text-[#7cb992]" aria-hidden="true" />
                 )}
                 {slot.kind === 'off' && (
-                  <Coffee className="w-4 h-4 text-[#d5a973]" aria-hidden="true" />
+                  <Coffee className="w-4 h-4 text-[#949ba8]" aria-hidden="true" />
                 )}
               </div>
 
-              <strong className="text-[13.5px] font-semibold text-[#f4ece2] leading-snug mb-1.5">
+              <strong className="text-[13.5px] font-semibold text-[#f2f3f5] leading-snug mb-1.5">
                 {slot.title}
               </strong>
 
-              <p className="text-[12px] text-[#9aa8b8] leading-snug tabular-nums">
+              <p className="text-[12px] text-[#949ba8] leading-snug tabular-nums">
                 {formatted.timeRange}
               </p>
 
               {formatted.subLabel && (
-                <p className="text-[11px] text-[#7c8c9e] mt-auto pt-3 tabular-nums">
+                <p className="text-[11px] text-[#7c8391] mt-auto pt-3 tabular-nums">
                   {formatted.subLabel}
                 </p>
               )}
@@ -394,7 +394,7 @@ export function ScheduleSection({
         })}
       </div>
 
-      <p className="text-[12.5px] text-[#9aa8b8]">
+      <p className="text-[12.5px] text-[#949ba8]">
         All session times automatically adjust to your selected time zone.
       </p>
     </section>
