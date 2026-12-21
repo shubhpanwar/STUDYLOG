@@ -12,6 +12,7 @@ import {
   LogIn,
   LogOut,
   Pause,
+  PictureInPicture2,
   Play,
   RotateCcw,
   Star,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import { STUDY_QUOTES, TIMER_PRESETS } from '../data/clubData';
+import { usePictureInPictureTimer } from '../hooks/usePictureInPictureTimer';
 import type { DailyStudyLog, TimerMode } from '../types/club';
 import { ambienceEngine } from '../utils/ambienceAudio';
 import {
@@ -28,6 +30,8 @@ import {
   formatFocusDuration,
   formatTimerClock,
 } from '../utils/clubLogic';
+import { formatTabTimerTitle } from '../utils/floatingTimerLogic';
+import { FloatingTimerOverlay } from './FloatingTimerOverlay';
 
 interface StudySpaceSectionProps {
   todayLog: DailyStudyLog;
@@ -81,6 +85,7 @@ export function StudySpaceSection({
   const [secondsLeft, setSecondsLeft] = useState<number>(90 * 60);
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [muted, setMuted] = useState<boolean>(false);
+  const [showFloatingTimer, setShowFloatingTimer] = useState<boolean>(false);
 
   // Ambience controls
   const [rainOn, setRainOn] = useState<boolean>(false);
@@ -98,6 +103,9 @@ export function StudySpaceSection({
   focusMinutesRef.current = focusMinutes;
   const breakMinutesRef = useRef(breakMinutes);
   breakMinutesRef.current = breakMinutes;
+  const secondsLeftRef = useRef(secondsLeft);
+  secondsLeftRef.current = secondsLeft;
+  const endTimeRef = useRef<number | null>(null);
 
   const totalSeconds = (mode === 'focus' ? focusMinutes : breakMinutes) * 60;
   const progressPct = totalSeconds > 0
@@ -113,27 +121,56 @@ export function StudySpaceSection({
     return STUDY_QUOTES[dayIndex];
   }, []);
 
-  // Countdown tick
+  // Wall-clock accurate countdown so switching apps/tabs never drifts or freezes
   useEffect(() => {
-    if (!isRunning) return;
-    const id = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          setIsRunning(false);
-          ambienceEngine.playChime(mutedRef.current);
-          if (modeRef.current === 'focus') {
-            onSessionCompleteRef.current(focusMinutesRef.current);
-            setMode('break');
-            return breakMinutesRef.current * 60;
-          }
+    if (!isRunning) {
+      endTimeRef.current = null;
+      return;
+    }
+
+    if (endTimeRef.current === null) {
+      endTimeRef.current = Date.now() + secondsLeftRef.current * 1000;
+    }
+
+    const syncClock = () => {
+      const target = endTimeRef.current;
+      if (target === null) return;
+      const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      if (remaining <= 0) {
+        endTimeRef.current = null;
+        setIsRunning(false);
+        ambienceEngine.playChime(mutedRef.current);
+        if (modeRef.current === 'focus') {
+          onSessionCompleteRef.current(focusMinutesRef.current);
+          setMode('break');
+          setSecondsLeft(breakMinutesRef.current * 60);
+        } else {
           setMode('focus');
-          return focusMinutesRef.current * 60;
+          setSecondsLeft(focusMinutesRef.current * 60);
         }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(id);
+        return;
+      }
+      setSecondsLeft((prev) => (prev === remaining ? prev : remaining));
+    };
+
+    const id = window.setInterval(syncClock, 250);
+    document.addEventListener('visibilitychange', syncClock);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', syncClock);
+    };
   }, [isRunning]);
+
+  // Reflect live countdown in the browser tab title while running
+  useEffect(() => {
+    document.title = formatTabTimerTitle(secondsLeft, mode, isRunning);
+  }, [secondsLeft, mode, isRunning]);
+
+  useEffect(() => {
+    return () => {
+      document.title = 'Shubh’s World';
+    };
+  }, []);
 
   // Ambience audio sync
   useEffect(() => {
@@ -145,6 +182,7 @@ export function StudySpaceSection({
   }, [fireOn, fireVol]);
 
   const applyPreset = (presetId: string, fMins: number, bMins: number) => {
+    endTimeRef.current = null;
     setIsRunning(false);
     setSelectedPresetId(presetId);
     setFocusMinutes(fMins);
@@ -155,15 +193,38 @@ export function StudySpaceSection({
   };
 
   const switchMode = (nextMode: TimerMode) => {
+    endTimeRef.current = null;
     setIsRunning(false);
     setMode(nextMode);
     setSecondsLeft((nextMode === 'focus' ? focusMinutes : breakMinutes) * 60);
   };
 
   const resetTimer = () => {
+    endTimeRef.current = null;
     setIsRunning(false);
     setSecondsLeft((mode === 'focus' ? focusMinutes : breakMinutes) * 60);
   };
+
+  const toggleRun = () => {
+    if (isRunning) {
+      endTimeRef.current = null;
+      setIsRunning(false);
+      return;
+    }
+    ambienceEngine.unlock();
+    endTimeRef.current = Date.now() + secondsLeftRef.current * 1000;
+    setIsRunning(true);
+    setShowFloatingTimer(true);
+  };
+
+  const { isPiPOpen, pipError, togglePiP, clearPipError } = usePictureInPictureTimer({
+    secondsLeft,
+    progressPct,
+    mode,
+    isRunning,
+    onToggleRun: toggleRun,
+    onReset: resetTimer,
+  });
 
   const applyCustomTimer = () => {
     const f = clampInt(Number(customFocusInput), 1, 180);
@@ -176,9 +237,14 @@ export function StudySpaceSection({
     const elapsedMinutes = Math.max(1, Math.round((totalSeconds - secondsLeft) / 60) || focusMinutes);
     ambienceEngine.playChime(muted);
     onSessionComplete(mode === 'focus' ? elapsedMinutes : focusMinutes);
+    endTimeRef.current = null;
     setIsRunning(false);
     setMode('break');
     setSecondsLeft(breakMinutes * 60);
+  };
+
+  const jumpToTimerSection = () => {
+    document.getElementById('focus')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const toggleChannel = (
@@ -295,15 +361,40 @@ export function StudySpaceSection({
                 </p>
               </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setMuted((m) => !m)}
-              aria-label={muted ? 'Unmute timer chimes' : 'Mute timer chimes'}
-              aria-pressed={muted}
-              className="w-8 h-8 rounded-[7px] flex items-center justify-center text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1e222a] transition-colors shrink-0 cursor-pointer"
-            >
-              {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-            </button>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                data-testid="pip-toggle-btn"
+                onClick={togglePiP}
+                aria-label={
+                  isPiPOpen
+                    ? 'Close floating timer over other apps'
+                    : 'Float timer over other apps'
+                }
+                aria-pressed={isPiPOpen}
+                title={
+                  isPiPOpen
+                    ? 'Close float-over-apps window'
+                    : 'Float timer over other apps (PiP)'
+                }
+                className={`w-8 h-8 rounded-[7px] flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                  isPiPOpen
+                    ? 'bg-[#c81e2c]/18 text-[#e54856] hover:bg-[#c81e2c]/25'
+                    : 'text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1e222a]'
+                }`}
+              >
+                <PictureInPicture2 className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMuted((m) => !m)}
+                aria-label={muted ? 'Unmute timer chimes' : 'Mute timer chimes'}
+                aria-pressed={muted}
+                className="w-8 h-8 rounded-[7px] flex items-center justify-center text-[#c9ced6] hover:text-[#f2f3f5] hover:bg-[#1e222a] transition-colors shrink-0 cursor-pointer"
+              >
+                {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
 
           {/* Preset buttons */}
@@ -399,7 +490,7 @@ export function StudySpaceSection({
             <div className="flex items-center justify-center gap-2.5 mt-5">
               <button
                 type="button"
-                onClick={() => setIsRunning((r) => !r)}
+                onClick={toggleRun}
                 className="btn-press inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[7px] bg-[#f2f3f5] text-[#0b0c0f] text-[13.5px] font-semibold border border-white/80 hover:bg-white min-w-[162px] cursor-pointer whitespace-nowrap"
               >
                 {isRunning ? (
@@ -424,6 +515,30 @@ export function StudySpaceSection({
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+
+            {/* Compact float-over-apps trigger */}
+            <button
+              type="button"
+              onClick={togglePiP}
+              className={`mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-[6px] border text-[11.5px] font-medium transition-colors cursor-pointer ${
+                isPiPOpen
+                  ? 'border-[#c81e2c]/60 bg-[#c81e2c]/15 text-[#e54856]'
+                  : 'border-[#2c313b] bg-[#0d0f13] text-[#a1a7b3] hover:text-[#f2f3f5] hover:border-[#495160]'
+              }`}
+            >
+              <PictureInPicture2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{isPiPOpen ? 'Floating over apps' : 'Float over apps'}</span>
+            </button>
+
+            {pipError && (
+              <p
+                role="status"
+                onClick={clearPipError}
+                className="mt-2 max-w-[260px] text-center text-[11.5px] text-[#f08b94] leading-snug cursor-pointer"
+              >
+                {pipError}
+              </p>
+            )}
 
             {/* Mode switcher */}
             <div className="inline-flex items-center p-1 rounded-[7px] bg-[#0d0f13] border border-[#262a33] mt-3.5">
@@ -756,6 +871,19 @@ export function StudySpaceSection({
           </div>
         </div>
       </div>
+
+      <FloatingTimerOverlay
+        visible={showFloatingTimer}
+        secondsLeft={secondsLeft}
+        progressPct={progressPct}
+        mode={mode}
+        isRunning={isRunning}
+        isPiPOpen={isPiPOpen}
+        onToggleRun={toggleRun}
+        onTogglePiP={togglePiP}
+        onClose={() => setShowFloatingTimer(false)}
+        onJumpToTimer={jumpToTimerSection}
+      />
     </section>
   );
 }
